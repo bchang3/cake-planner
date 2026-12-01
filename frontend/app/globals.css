@@ -1,0 +1,36 @@
+/* MUI styles live in @layer mui (see AppProviders), between Tailwind's base and utilities */
+@layer theme, base, mui, components, utilities;
+@import "tailwindcss";
+
+/*
+ * Tailwind tokens mapped to the MUI theme's CSS variables, so both use one palette
+ * (defined in lib/palette.ts + lib/theme.ts).
+ */
+@theme inline {
+  --color-background: var(--mui-palette-background-default);
+  --color-surface: var(--mui-palette-background-paper);
+  --color-foreground: var(--mui-palette-text-primary);
+  --color-muted: var(--mui-palette-text-secondary);
+  --color-border: var(--mui-palette-divider);
+  --color-primary: var(--mui-palette-primary-main);
+  --color-primary-hover: var(--mui-palette-primary-dark);
+  --color-secondary: var(--mui-palette-secondary-light);
+  --color-accent: var(--mui-palette-accent-main);
+  --color-accent-soft: var(--mui-palette-accent-light);
+  --color-danger: var(--mui-palette-error-main);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* transparency checkerboard behind extracted outlines */
+.checker {
+  background-color: var(--color-surface);
+  background-image: conic-gradient(
+    var(--mui-palette-action-hover) 25%,
+    transparent 0 50%,
+    var(--mui-palette-action-hover) 0 75%,
+    transparent 0
+  );
+  background-size: 16px 16px;
+}
