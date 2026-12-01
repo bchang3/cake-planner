@@ -4,24 +4,32 @@ export const TRACE_METHODS: {
   value: TraceMethod;
   label: string;
   description: string;
+  /** Longer explanation shown under the tabs when that method's result is selected. */
+  explanation: string;
 }[] = [
   {
     value: "transfer+mixed",
     label: "Transfer + mixed",
     description:
-      "Groove built from frosting patches (P2), blended with mixed gradients (P3).",
+      "Groove built from frosting patches, blended with mixed gradients.",
+    explanation:
+      "Builds the groove from patches of the cake's own surface using texture transfer, then blends it in with mixed gradients so the edges stay crisp and the surrounding texture shows through.",
   },
   {
     value: "transfer",
     label: "Texture transfer",
     description:
-      "Groove built from frosting patches (P2), pasted with a soft matte.",
+      "Groove built from frosting patches, pasted with a soft matte.",
+    explanation:
+      "Builds the groove from patches of the cake's own surface using texture transfer, then pastes it on with a soft-edged mask.",
   },
   {
     value: "mixed",
     label: "Mixed gradients",
     description:
-      "Shaded groove blended with mixed gradients (P3); no texture synthesis.",
+      "Shaded groove blended with mixed gradients; no texture synthesis.",
+    explanation:
+      "Darkens the cake along the outline and blends it in with mixed gradients, keeping whichever edge is stronger. Fastest option, with no texture synthesis.",
   },
 ];
 

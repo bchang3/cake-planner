@@ -106,6 +106,7 @@ export default function ReferencePanel({
 
       <LabeledSlider
         label="Detail"
+        info="Higher keeps fainter edges and lighter strokes."
         min={0}
         max={1}
         step={0.05}
@@ -114,6 +115,7 @@ export default function ReferencePanel({
       />
       <LabeledSlider
         label="Smoothing"
+        info="Blurs away texture before finding lines."
         min={0}
         max={15}
         step={1}
@@ -122,6 +124,7 @@ export default function ReferencePanel({
       />
       <LabeledSlider
         label="Min fragment length"
+        info="Drops lines shorter than this many pixels."
         min={0}
         max={200}
         step={5}

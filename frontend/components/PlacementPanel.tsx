@@ -1,11 +1,9 @@
 "use client";
 
-import RestartAlt from "@mui/icons-material/RestartAlt";
-import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import LabeledSlider from "@/components/ui/LabeledSlider";
-import { DEFAULT_PLACEMENT, type Placement } from "@/lib/placement";
+import type { Placement } from "@/lib/placement";
 
 type Props = {
   placement: Placement;
@@ -28,6 +26,7 @@ export default function PlacementPanel({
       </Typography>
       <LabeledSlider
         label="Size"
+        info="Outline width relative to the cake photo."
         min={0.05}
         max={1.5}
         step={0.01}
@@ -37,6 +36,7 @@ export default function PlacementPanel({
       />
       <LabeledSlider
         label="Rotation"
+        info="Rotates the outline around its center."
         min={-180}
         max={180}
         step={1}
@@ -46,6 +46,7 @@ export default function PlacementPanel({
       />
       <LabeledSlider
         label="Overlay opacity"
+        info="Preview only; doesn't affect the trace."
         min={0.1}
         max={1}
         step={0.05}
@@ -53,15 +54,6 @@ export default function PlacementPanel({
         format={(v) => `${Math.round(v * 100)}%`}
         onChange={onOpacity}
       />
-      <Button
-        size="small"
-        variant="text"
-        startIcon={<RestartAlt />}
-        onClick={() => onPlacement(DEFAULT_PLACEMENT)}
-        sx={{ alignSelf: "flex-start" }}
-      >
-        Reset placement
-      </Button>
     </Stack>
   );
 }

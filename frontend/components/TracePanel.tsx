@@ -65,6 +65,7 @@ export default function TracePanel({
 
       <LabeledSlider
         label="Toothpick width"
+        info="Groove width in pixels."
         min={1}
         max={9}
         step={1}
@@ -74,6 +75,7 @@ export default function TracePanel({
       />
       <LabeledSlider
         label="Groove depth"
+        info="How dark and deep the groove looks."
         min={0}
         max={2}
         step={0.1}
@@ -98,6 +100,7 @@ export default function TracePanel({
             )}
             <LabeledSlider
               label="Patch size"
+              info="Size of the surface patches copied into the groove."
               min={5}
               max={25}
               step={2}
@@ -113,6 +116,7 @@ export default function TracePanel({
             />
             <LabeledSlider
               label="Overlap"
+              info="Overlap between neighboring patches."
               min={1}
               max={params.patchSize - 1}
               step={1}
@@ -122,6 +126,7 @@ export default function TracePanel({
             />
             <LabeledSlider
               label="Tolerance"
+              info="Picks randomly among this many best-matching patches."
               min={1}
               max={20}
               step={1}
@@ -131,6 +136,7 @@ export default function TracePanel({
             />
             <LabeledSlider
               label="Alpha (overlap vs. guidance)"
+              info="Higher favors seamless patches; lower follows the groove shading."
               min={0}
               max={1}
               step={0.05}

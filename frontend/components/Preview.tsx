@@ -46,6 +46,7 @@ export default function Preview({
   onCake,
 }: Props) {
   const result = view === "plan" ? undefined : results[view];
+  const method = TRACE_METHODS.find((m) => m.value === view);
 
   return (
     <Stack spacing={2}>
@@ -81,6 +82,12 @@ export default function Preview({
           </Tooltip>
         )}
       </Stack>
+
+      {method && (
+        <Typography variant="body2" color="text.secondary">
+          {method.explanation}
+        </Typography>
+      )}
 
       <Box sx={{ position: "relative" }}>
         {!cake ? (
