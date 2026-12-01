@@ -1,6 +1,6 @@
 # Cake Planner
-<img width="400" height="auto" alt="Screenshot 2026-11-30 at 8 32 26 PM" src="https://github.com/user-attachments/assets/b27496eb-358c-4857-bb05-3d8dff2b15e5" />
-<img width="400" height="auto" alt="Screenshot 2026-11-30 at 8 33 56 PM" src="https://github.com/user-attachments/assets/036b89c9-2882-407d-a535-c9c6b6e9152f" />
+<img width="auto" height="300" alt="Screenshot 2026-11-30 at 8 32 26 PM" src="https://github.com/user-attachments/assets/b27496eb-358c-4857-bb05-3d8dff2b15e5" />
+<img width="auto" height="300" alt="Screenshot 2026-11-30 at 8 33 56 PM" src="https://github.com/user-attachments/assets/036b89c9-2882-407d-a535-c9c6b6e9152f" />
 
 CS445 final project: plan cake decorations by extracting outlines from reference images and
 blending them onto a top-down photo of a cake.
