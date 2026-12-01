@@ -84,9 +84,25 @@ export default function Preview({
       </Stack>
 
       {method && (
-        <Typography variant="body2" color="text.secondary">
-          {method.explanation}
-        </Typography>
+        <Box
+          component="section"
+          aria-label={`About ${method.label}`}
+          sx={{
+            px: 2,
+            py: 1.5,
+            borderRadius: 1,
+            bgcolor: "action.hover",
+            borderLeft: 3,
+            borderColor: "primary.main",
+          }}
+        >
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+            {method.label}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {method.explanation}
+          </Typography>
+        </Box>
       )}
 
       <Box sx={{ position: "relative" }}>

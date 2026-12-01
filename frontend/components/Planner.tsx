@@ -3,19 +3,23 @@
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
 import Stepper from "@mui/material/Stepper";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import PlacementPanel from "@/components/PlacementPanel";
 import Preview, { type View } from "@/components/Preview";
 import ReferencePanel from "@/components/ReferencePanel";
+import TraceButton from "@/components/TraceButton";
 import TracePanel from "@/components/TracePanel";
 import ImageDropzone from "@/components/ui/ImageDropzone";
+import SampleGallery from "@/components/ui/SampleGallery";
 import SettingsStep from "@/components/ui/SettingsStep";
 import { useLoadedImage } from "@/hooks/useLoadedImage";
 import { useOutline } from "@/hooks/useOutline";
 import { useTraceResults } from "@/hooks/useTraceResults";
 import { DEFAULT_PLACEMENT, type Placement } from "@/lib/placement";
+import { CAKE_SAMPLES, sampleFile, type Sample } from "@/lib/samples";
 import type { EdgeParams, TraceParams } from "@/lib/server";
 import { shallowEqual } from "@/lib/utils";
 
@@ -65,28 +69,40 @@ export default function Planner() {
   });
   const toggle = (id: StepId) => setExpanded((e) => ({ ...e, [id]: !e[id] }));
 
-  async function onCake(file: File) {
+  // which built-in sample is loaded (null = user upload / nothing)
+  const [cakeSampleId, setCakeSampleId] = useState<string | null>(null);
+  const [referenceSampleId, setReferenceSampleId] = useState<string | null>(
+    null,
+  );
+
+  async function onCake(file: File | null, sampleId: string | null = null) {
     await setCake(file);
+    setCakeSampleId(sampleId);
     trace.clear();
     setView("plan");
   }
 
-  async function onReference(file: File) {
+  async function onReference(file: File, sampleId: string | null = null) {
     await setReference(file);
+    setReferenceSampleId(sampleId);
     setPlacement(DEFAULT_PLACEMENT);
     setView("plan");
   }
 
-  async function removeCake() {
-    await setCake(null);
-    trace.clear();
-    setView("plan");
-  }
+  const pickCake = async (s: Sample) => onCake(await sampleFile(s), s.id);
+  const pickReference = async (s: Sample) =>
+    onReference(await sampleFile(s), s.id);
 
   function resetPlacement() {
     setPlacement(DEFAULT_PLACEMENT);
     setOpacity(DEFAULT_OPACITY);
   }
+
+  const traceMissing = !cake
+    ? "Add a cake photo first"
+    : !outline
+      ? "Add a reference image to get an outline"
+      : null;
 
   async function onTrace() {
     if (!cake || !outline) return;
@@ -109,10 +125,19 @@ export default function Planner() {
       label: "Cake photo",
       hint: "Top-down view",
       done: !!cake,
-      reset: removeCake,
+      reset: () => onCake(null),
       resetLabel: "Remove cake photo",
       resetDisabled: !cake,
-      content: <ImageDropzone onFile={onCake} previewUrl={cake?.url} />,
+      content: (
+        <Stack spacing={1.5}>
+          <ImageDropzone onFile={(f) => onCake(f)} previewUrl={cake?.url} />
+          <SampleGallery
+            samples={CAKE_SAMPLES}
+            selectedId={cakeSampleId}
+            onSelect={pickCake}
+          />
+        </Stack>
+      ),
     },
     {
       id: "reference",
@@ -130,7 +155,9 @@ export default function Planner() {
           detecting={detecting}
           error={edgeError}
           params={edgeParams}
-          onReference={onReference}
+          onReference={(f) => onReference(f)}
+          referenceSampleId={referenceSampleId}
+          onReferenceSample={pickReference}
           onParams={setEdgeParams}
         />
       ),
@@ -160,16 +187,7 @@ export default function Planner() {
       reset: () => setTraceParams(DEFAULT_TRACE),
       resetLabel: "Reset trace settings",
       resetDisabled: shallowEqual(traceParams, DEFAULT_TRACE),
-      content: (
-        <TracePanel
-          params={traceParams}
-          canTrace={!!cake && !!outline}
-          tracing={trace.tracing}
-          error={trace.error}
-          onParams={setTraceParams}
-          onTrace={onTrace}
-        />
-      ),
+      content: <TracePanel params={traceParams} onParams={setTraceParams} />,
     },
   ];
 
@@ -217,35 +235,66 @@ export default function Planner() {
             view={view}
             onView={setView}
             onPlacement={setPlacement}
-            onCake={onCake}
+            onCake={(f) => onCake(f)}
           />
         </Paper>
 
         <Paper
           component="aside"
           sx={{
-            p: 2.5,
-            overflowY: { md: "auto" },
-            scrollbarGutter: "stable",
+            display: "flex",
+            flexDirection: "column",
+            overflow: { md: "hidden" },
           }}
         >
-          <Stepper orientation="vertical" nonLinear activeStep={-1}>
-            {steps.map((s) => (
-              <SettingsStep
-                key={s.id}
-                label={s.label}
-                hint={s.hint}
-                completed={s.done}
-                expanded={expanded[s.id]}
-                onToggle={() => toggle(s.id)}
-                onReset={s.reset}
-                resetLabel={s.resetLabel}
-                resetDisabled={s.resetDisabled}
-              >
-                {s.content}
-              </SettingsStep>
-            ))}
-          </Stepper>
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              p: 2.5,
+              overflowY: { md: "auto" },
+              scrollbarGutter: "stable",
+            }}
+          >
+            <Stepper orientation="vertical" nonLinear activeStep={-1}>
+              {steps.map((s) => (
+                <SettingsStep
+                  key={s.id}
+                  label={s.label}
+                  hint={s.hint}
+                  completed={s.done}
+                  expanded={expanded[s.id]}
+                  onToggle={() => toggle(s.id)}
+                  onReset={s.reset}
+                  resetLabel={s.resetLabel}
+                  resetDisabled={s.resetDisabled}
+                >
+                  {s.content}
+                </SettingsStep>
+              ))}
+            </Stepper>
+          </Box>
+
+          {/* always visible: pinned below the scrolling settings */}
+          <Box
+            sx={{
+              p: 2,
+              borderTop: 1,
+              borderColor: "divider",
+              position: { xs: "sticky", md: "static" },
+              bottom: 0,
+              bgcolor: "background.paper",
+              borderBottomLeftRadius: "inherit",
+              borderBottomRightRadius: "inherit",
+            }}
+          >
+            <TraceButton
+              missing={traceMissing}
+              tracing={trace.tracing}
+              error={trace.error}
+              onTrace={onTrace}
+            />
+          </Box>
         </Paper>
       </Box>
     </Container>

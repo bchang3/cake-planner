@@ -1,12 +1,9 @@
 "use client";
 
-import AutoFixHigh from "@mui/icons-material/AutoFixHigh";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
-import Alert from "@mui/material/Alert";
-import Button from "@mui/material/Button";
 import ListItemText from "@mui/material/ListItemText";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
@@ -18,22 +15,11 @@ import { TRACE_METHODS, methodLabel, usesTransfer } from "@/lib/traceMethods";
 
 type Props = {
   params: TraceParams;
-  canTrace: boolean;
-  tracing: boolean;
-  error: string | null;
   onParams: (params: TraceParams) => void;
-  onTrace: () => void;
 };
 
-/** Step 4: blending method, groove shape, texture-transfer parameters, and the trace button. */
-export default function TracePanel({
-  params,
-  canTrace,
-  tracing,
-  error,
-  onParams,
-  onTrace,
-}: Props) {
+/** Step 4: blending method, groove shape and texture-transfer parameters (the button is in TraceButton). */
+export default function TracePanel({ params, onParams }: Props) {
   const set =
     <K extends keyof TraceParams>(key: K) =>
     (value: TraceParams[K]) =>
@@ -147,19 +133,6 @@ export default function TracePanel({
           </Stack>
         </AccordionDetails>
       </Accordion>
-
-      <Button
-        variant="contained"
-        size="large"
-        startIcon={<AutoFixHigh />}
-        loading={tracing}
-        loadingPosition="start"
-        disabled={!canTrace}
-        onClick={onTrace}
-      >
-        {tracing ? "Tracing…" : "Trace onto cake"}
-      </Button>
-      {error && <Alert severity="error">{error}</Alert>}
     </Stack>
   );
 }

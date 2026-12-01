@@ -8,8 +8,10 @@ import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import ImageDropzone from "@/components/ui/ImageDropzone";
+import SampleGallery from "@/components/ui/SampleGallery";
 import LabeledSlider from "@/components/ui/LabeledSlider";
 import type { LoadedImage } from "@/lib/images";
+import { REFERENCE_SAMPLES, type Sample } from "@/lib/samples";
 import type { EdgeParams, OutlineMode } from "@/lib/server";
 
 const MODE_LABELS: Record<OutlineMode, string> = {
@@ -26,6 +28,8 @@ type Props = {
   error: string | null;
   params: EdgeParams;
   onReference: (file: File) => void | Promise<void>;
+  referenceSampleId: string | null;
+  onReferenceSample: (sample: Sample) => void;
   onParams: (params: EdgeParams) => void;
 };
 
@@ -38,6 +42,8 @@ export default function ReferencePanel({
   error,
   params,
   onReference,
+  referenceSampleId,
+  onReferenceSample,
   onParams,
 }: Props) {
   const set =
@@ -48,6 +54,11 @@ export default function ReferencePanel({
   return (
     <Stack spacing={2}>
       <ImageDropzone onFile={onReference} previewUrl={reference?.url} />
+      <SampleGallery
+        samples={REFERENCE_SAMPLES}
+        selectedId={referenceSampleId}
+        onSelect={onReferenceSample}
+      />
 
       {reference && (
         <Box
