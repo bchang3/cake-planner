@@ -7,6 +7,7 @@ import Stack from "@mui/material/Stack";
 import Stepper from "@mui/material/Stepper";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
+import FrostingPanel from "@/components/FrostingPanel";
 import PlacementPanel from "@/components/PlacementPanel";
 import Preview, { type View } from "@/components/Preview";
 import ReferencePanel from "@/components/ReferencePanel";
@@ -20,7 +21,12 @@ import { useOutline } from "@/hooks/useOutline";
 import { useTraceResults } from "@/hooks/useTraceResults";
 import { DEFAULT_PLACEMENT, type Placement } from "@/lib/placement";
 import { CAKE_SAMPLES, sampleFile, type Sample } from "@/lib/samples";
-import type { EdgeParams, TraceParams } from "@/lib/server";
+import {
+  frostCake,
+  type EdgeParams,
+  type FrostingParams,
+  type TraceParams,
+} from "@/lib/server";
 import { shallowEqual } from "@/lib/utils";
 
 const DEFAULT_EDGES: EdgeParams = {
@@ -38,9 +44,16 @@ const DEFAULT_TRACE: TraceParams = {
   depth: 1,
   width: 3,
 };
+const DEFAULT_FROSTING: FrostingParams = {
+  color: "#fff1c9",
+  texture: "buttercream",
+  blend: "alpha",
+  depth: 1,
+  scale: 1,
+};
 const DEFAULT_OPACITY = 0.7;
 
-type StepId = "cake" | "reference" | "placement" | "trace";
+type StepId = "cake" | "frosting" | "reference" | "placement" | "trace";
 
 export default function Planner() {
   const [cake, setCake] = useLoadedImage();
@@ -63,6 +76,7 @@ export default function Planner() {
 
   const [expanded, setExpanded] = useState<Record<StepId, boolean>>({
     cake: true,
+    frosting: true,
     reference: true,
     placement: true,
     trace: true,
@@ -75,8 +89,16 @@ export default function Planner() {
     null,
   );
 
+  // frosting: the unfrosted photo is kept so frosting can be re-applied / removed
+  const [frostingParams, setFrostingParams] = useState(DEFAULT_FROSTING);
+  const [plainCake, setPlainCake] = useState<Blob | null>(null);
+  const [frosting, setFrosting] = useState(false);
+  const [frostError, setFrostError] = useState<string | null>(null);
+
   async function onCake(file: File | null, sampleId: string | null = null) {
     await setCake(file);
+    setPlainCake(null);
+    setFrostError(null);
     setCakeSampleId(sampleId);
     trace.clear();
     setView("plan");
@@ -86,6 +108,32 @@ export default function Planner() {
     await setReference(file);
     setReferenceSampleId(sampleId);
     setPlacement(DEFAULT_PLACEMENT);
+    setView("plan");
+  }
+
+  async function applyFrosting() {
+    if (!cake) return;
+    const base = plainCake ?? cake.blob;
+    setFrosting(true);
+    setFrostError(null);
+    try {
+      const frosted = await frostCake(base, frostingParams);
+      await setCake(frosted);
+      setPlainCake(base);
+      trace.clear();
+      setView("plan");
+    } catch (e) {
+      setFrostError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setFrosting(false);
+    }
+  }
+
+  async function removeFrosting() {
+    if (!plainCake) return;
+    await setCake(plainCake);
+    setPlainCake(null);
+    trace.clear();
     setView("plan");
   }
 
@@ -137,6 +185,27 @@ export default function Planner() {
             onSelect={pickCake}
           />
         </Stack>
+      ),
+    },
+    {
+      id: "frosting",
+      label: "Frosting",
+      hint: "Colour and texture for the plain cake",
+      done: !!plainCake,
+      reset: () => setFrostingParams(DEFAULT_FROSTING),
+      resetLabel: "Reset frosting settings",
+      resetDisabled: shallowEqual(frostingParams, DEFAULT_FROSTING),
+      content: (
+        <FrostingPanel
+          params={frostingParams}
+          onParams={setFrostingParams}
+          hasCake={!!cake}
+          frosted={!!plainCake}
+          frosting={frosting}
+          error={frostError}
+          onApply={applyFrosting}
+          onRemove={removeFrosting}
+        />
       ),
     },
     {

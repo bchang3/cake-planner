@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from edges import OutlineMode, extract_outline, outline_to_rgba
+from frosting import BLENDS, TEXTURES, Blend, Texture, apply_frosting
 from imaging import decode, encode_png, to_mask
 from trace_blend import METHODS, Method, trace_outline
 
@@ -37,7 +38,7 @@ def png_response(img):
 
 @app.get("/")
 def health():
-    return {"status": "ok", "trace_methods": METHODS}
+    return {"status": "ok", "trace_methods": METHODS, "frosting_textures": TEXTURES, "frosting_blends": BLENDS}
 
 
 @app.post("/edges")
@@ -94,6 +95,29 @@ async def trace(
             depth=depth,
             width=width,
         )
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return png_response(out)
+
+
+@app.post("/frost")
+async def frost(
+    cake: UploadFile = File(...),
+    color: str = Form("#f6d5e0", pattern=r"^#[0-9a-fA-F]{6}$"),
+    texture: Texture = Form("buttercream"),
+    blend: Blend = Form("alpha"),
+    depth: float = Form(1.0),
+    scale: float = Form(1.0),
+    seed: int = Form(0),
+):
+    """Plain top-down cake photo -> cake top covered in frosting of `color` and `texture`."""
+    if not 0 <= depth <= 3:
+        raise HTTPException(400, "depth must be 0..3")
+    if not 0.3 <= scale <= 3:
+        raise HTTPException(400, "scale must be 0.3..3")
+    cake_img = await read_upload(cake)
+    try:
+        out = apply_frosting(cake_img, color=color, texture=texture, blend=blend, depth=depth, scale=scale, seed=seed)
     except ValueError as e:
         raise HTTPException(422, str(e))
     return png_response(out)

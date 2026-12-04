@@ -79,3 +79,33 @@ export async function traceOutline(
   form.append("width", String(params.width));
   return (await postImage("/trace", form)).blob();
 }
+
+export type FrostingTexture =
+  | "smooth"
+  | "buttercream"
+  | "swirl"
+  | "ruffle"
+  | "rustic";
+
+export type FrostingParams = {
+  color: string; // #rrggbb
+  texture: FrostingTexture;
+  blend: "alpha" | "mixed";
+  depth: number; // texture relief, 0..3
+  scale: number; // texture feature size, 0.3..3
+};
+
+/** Plain top-down cake photo -> frosted cake PNG. */
+export async function frostCake(
+  cake: Blob,
+  params: FrostingParams,
+): Promise<Blob> {
+  const form = new FormData();
+  form.append("cake", cake);
+  form.append("color", params.color);
+  form.append("texture", params.texture);
+  form.append("blend", params.blend);
+  form.append("depth", String(params.depth));
+  form.append("scale", String(params.scale));
+  return (await postImage("/frost", form)).blob();
+}
