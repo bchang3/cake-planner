@@ -89,7 +89,7 @@ export type FrostingParams = {
   blend: "alpha" | "mixed";
   depth: number; // texture relief, 0..3
   scale: number; // texture feature size, 0.3..3
-  seed: number; // picks which real frosting swatch is quilted
+  seed: number; // picks which real frosted-cake photo is used
 };
 
 /** Plain top-down cake photo -> frosted cake PNG. */

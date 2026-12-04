@@ -138,7 +138,7 @@ export default function FrostingPanel({
 
       <LabeledSlider
         label="Texture depth"
-        info="How strong the frosting relief looks."
+        info="How strong the frosting's ridges and shadows look."
         min={0}
         max={3}
         step={0.1}
@@ -147,9 +147,9 @@ export default function FrostingPanel({
       />
       <LabeledSlider
         label="Texture scale"
-        info="Size of the strokes / rings."
-        min={0.5}
-        max={2.5}
+        info="Zoom into the source frosting: bigger strokes / piping."
+        min={1}
+        max={2}
         step={0.1}
         value={params.scale}
         format={(v) => `${v.toFixed(1)}x`}
@@ -181,10 +181,7 @@ export default function FrostingPanel({
               ? "Re-apply frosting"
               : "Apply frosting"}
         </Button>
-        <Tooltip
-          title="Try a different real frosting photo for this texture"
-          arrow
-        >
+        <Tooltip title="Use a different real cake photo for this texture" arrow>
           <span>
             <Button disabled={!hasCake || frosting} onClick={onShuffle}>
               Shuffle
