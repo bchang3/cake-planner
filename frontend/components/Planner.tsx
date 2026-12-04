@@ -50,6 +50,7 @@ const DEFAULT_FROSTING: FrostingParams = {
   blend: "alpha",
   depth: 1,
   scale: 1,
+  seed: 0,
 };
 const DEFAULT_OPACITY = 0.7;
 
@@ -111,13 +112,13 @@ export default function Planner() {
     setView("plan");
   }
 
-  async function applyFrosting() {
+  async function applyFrosting(params = frostingParams) {
     if (!cake) return;
     const base = plainCake ?? cake.blob;
     setFrosting(true);
     setFrostError(null);
     try {
-      const frosted = await frostCake(base, frostingParams);
+      const frosted = await frostCake(base, params);
       await setCake(frosted);
       setPlainCake(base);
       trace.clear();
@@ -203,7 +204,12 @@ export default function Planner() {
           frosted={!!plainCake}
           frosting={frosting}
           error={frostError}
-          onApply={applyFrosting}
+          onApply={() => applyFrosting()}
+          onShuffle={() => {
+            const next = { ...frostingParams, seed: frostingParams.seed + 1 };
+            setFrostingParams(next);
+            applyFrosting(next);
+          }}
           onRemove={removeFrosting}
         />
       ),

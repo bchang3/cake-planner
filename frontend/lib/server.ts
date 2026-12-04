@@ -81,11 +81,7 @@ export async function traceOutline(
 }
 
 export type FrostingTexture =
-  | "smooth"
-  | "buttercream"
-  | "swirl"
-  | "ruffle"
-  | "rustic";
+  "smooth" | "buttercream" | "swirl" | "ruffle" | "rustic";
 
 export type FrostingParams = {
   color: string; // #rrggbb
@@ -93,6 +89,7 @@ export type FrostingParams = {
   blend: "alpha" | "mixed";
   depth: number; // texture relief, 0..3
   scale: number; // texture feature size, 0.3..3
+  seed: number; // picks which real frosting swatch is quilted
 };
 
 /** Plain top-down cake photo -> frosted cake PNG. */
@@ -107,5 +104,6 @@ export async function frostCake(
   form.append("blend", params.blend);
   form.append("depth", String(params.depth));
   form.append("scale", String(params.scale));
+  form.append("seed", String(params.seed));
   return (await postImage("/frost", form)).blob();
 }

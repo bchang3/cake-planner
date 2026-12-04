@@ -41,6 +41,7 @@ type Props = {
   frosting: boolean;
   error: string | null;
   onApply: () => void;
+  onShuffle: () => void;
   onRemove: () => void;
 };
 
@@ -53,6 +54,7 @@ export default function FrostingPanel({
   frosting,
   error,
   onApply,
+  onShuffle,
   onRemove,
 }: Props) {
   const set =
@@ -179,6 +181,16 @@ export default function FrostingPanel({
               ? "Re-apply frosting"
               : "Apply frosting"}
         </Button>
+        <Tooltip
+          title="Try a different real frosting photo for this texture"
+          arrow
+        >
+          <span>
+            <Button disabled={!hasCake || frosting} onClick={onShuffle}>
+              Shuffle
+            </Button>
+          </span>
+        </Tooltip>
         {frosted && (
           <Button onClick={onRemove} disabled={frosting}>
             Remove
