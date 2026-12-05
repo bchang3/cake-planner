@@ -42,34 +42,19 @@
   "license": "CC BY 2.0"
  },
  {
-  "file": "ruffle/ruffle_ov084.jpg",
+  "file": "ruffle/ruffle_top203.jpg",
   "style": "ruffle",
   "ellipse": {
    "cx": 0.5,
-   "cy": 0.5,
-   "rx": 0.47,
-   "ry": 0.47
+   "cy": 0.74,
+   "rx": 0.3,
+   "ry": 0.12
   },
-  "title": "chocolate frosting",
-  "source": "https://www.flickr.com/photos/23797059@N02/3871703887",
-  "author": "EvelynGiggles",
-  "license": "CC BY 2.0",
-  "tiles": 3
- },
- {
-  "file": "ruffle/ruffle_ov143.jpg",
-  "style": "ruffle",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.55,
-   "rx": 0.45,
-   "ry": 0.42
-  },
-  "title": "A close-up of a pile of pink and green meringue candies. The candies are cone-shaped with a swirled, star-shaped top. The pink part of the candy forms the base, while the green meringue is on top.",
-  "source": "https://wordpress.org/photos/photo/86567d7280/",
+  "tiles": 2.0,
+  "title": "A two-tiered cake, with the top tier frosted in light blue with silver and blue accents, and the bottom tier covered in white rosettes with similar accents. The cake sits on a gold-trimmed base and has a soft-focus background.",
+  "source": "https://wordpress.org/photos/photo/42667f5857/",
   "author": "Bigul Malayi",
-  "license": "CC CC0 1.0",
-  "tiles": 2.2
+  "license": "CC CC0 1.0"
  },
  {
   "file": "ruffle/ruffle_top191.jpg",
