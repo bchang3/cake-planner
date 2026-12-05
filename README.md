@@ -23,8 +23,8 @@ blending them onto a top-down photo of a cake.
   - `poisson.py` – mixed-gradient blending from CS445 Project 3 (vectorized, direct sparse solve).
   - `trace_blend.py` – toothpick trace: groove source (texture transfer or shading) + blend (alpha or mixed gradients).
   - `frosting.py` – frosting: GrabCut cake mask; a photo of a real frosted cake top (`cake_tops/`, CC-licensed, see
-    `cake_tops/CREDITS.md`) is radially warped onto the cake's outline and recoloured with Lab colour transfer; drop shadow;
-    soft matte or mixed-gradient edge blend.
+    `cake_tops/CREDITS.md`) is radially warped onto the cake's outline and recoloured with Lab colour transfer; feathered
+    matte and drop shadow.
   - `imaging.py` – shared image helpers.
 
 ## Running locally
@@ -43,7 +43,7 @@ npm install && npm run dev
 
 ## API
 
-- `POST /frost` – form: `cake`, `color` (`#rrggbb`), `texture` (`smooth` \| `buttercream` \| `swirl` \| `ruffle` \| `rustic`), `blend` (`alpha` \| `mixed`), `depth` (0–3), `scale` (0.3–3), `seed` (picks the source cake photo) → frosted cake PNG
+- `POST /frost` – form: `cake`, `color` (`#rrggbb`), `texture` (`smooth` \| `buttercream` \| `swirl` \| `ruffle` \| `rustic`), `depth` (0–3), `scale` (0.3–3), `seed` (picks the source cake photo) → frosted cake PNG
 
 - `POST /edges` – form: `image`, `mode` (`auto` \| `edges` \| `lineart`), `detail` (0–1), `smoothing`, `min_length` → RGBA outline PNG of centerlines; `X-Outline-Mode` header says which mode ran
 - `POST /trace` – form: `cake`, `mask` (PNG, same aspect as cake; alpha = outline), `method` (`transfer` \| `mixed` \| `transfer+mixed`), `patch_size`, `overlap`, `tol`, `alpha`, `depth`, `width` (toothpick px) → traced cake PNG

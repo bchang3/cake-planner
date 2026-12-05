@@ -16,10 +16,9 @@ colour and texture, using photos of real frosted cakes.
    its large tone differences are flattened so the result is the picked colour,
    and a/b are replaced by the picked colour plus a little of the source's own
    variation. Highlights are soft-clipped so pale colours keep their detail.
-5. Composite with a drop shadow on the board/pan:
-   - "alpha": feathered matte composite.
-   - "mixed": mixed-gradient Poisson blending (CS445 proj 3) on a band along
-     the cake edge, so the real cake edge stays crisp and the frosting rolls onto it.
+5. Composite with a feathered matte and a drop shadow on the board/pan.
+   (Mixed-gradient blending was tried for the edge but the plain cake's crust
+   gradients win there and leave a halo, so it isn't offered.)
 """
 
 import json
@@ -33,12 +32,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from imaging import resize_max, to_uint8
-from poisson import mixed_blend
 
 Texture = Literal["smooth", "buttercream", "swirl", "ruffle", "rustic"]
 TEXTURES: tuple[Texture, ...] = ("smooth", "buttercream", "swirl", "ruffle", "rustic")
-Blend = Literal["alpha", "mixed"]
-BLENDS: tuple[Blend, ...] = ("alpha", "mixed")
 
 WORK_MAX = 900
 MASK_MAX = 320  # GrabCut runs at this size
@@ -62,7 +58,7 @@ def cake_mask(cake):
     small = resize_max(cake, MASK_MAX)
     h, w = small.shape[:2]
     m = np.zeros((h, w), np.uint8)
-    inset = 0.06
+    inset = 0.015  # the cake can nearly fill the frame; a bigger inset cuts it off
     rect = (int(w * inset), int(h * inset), int(w * (1 - 2 * inset)), int(h * (1 - 2 * inset)))
     bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
     cv2.grabCut(small, m, rect, bgd, fgd, 5, cv2.GC_INIT_WITH_RECT)
@@ -185,7 +181,6 @@ def apply_frosting(
     cake,
     color="#f6d5e0",
     texture: Texture = "buttercream",
-    blend: Blend = "alpha",
     depth=1.0,
     scale=1.0,
     seed=0,
@@ -202,8 +197,6 @@ def apply_frosting(
     """
     if texture not in TEXTURES:
         raise ValueError(f"unknown texture {texture!r}")
-    if blend not in BLENDS:
-        raise ValueError(f"unknown blend {blend!r}")
 
     cake = resize_max(cake, WORK_MAX)
     H, W = cake.shape[:2]
@@ -223,17 +216,4 @@ def apply_frosting(
 
     matte = cv2.GaussianBlur(region.astype(np.float32), (0, 0), 1.2)[:, :, None]
     out = shadowed * (1 - matte) + frosting * matte
-    if blend == "mixed":
-        # Poisson-solve only a band around the cake edge: inside the band the boundary is
-        # the frosting (so its colour is kept), outside it's the photo; the stronger gradient
-        # wins, so the real cake edge stays crisp and the frosting rolls onto it.
-        r = max(3, round(max(H, W) / 120))
-        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
-        reg8 = region.astype(np.uint8)
-        band = (cv2.dilate(reg8, k) > 0) & ~(cv2.erode(reg8, k) > 0)
-        ys, xs = np.nonzero(band)
-        y0, y1 = max(0, ys.min() - 2), min(H, ys.max() + 3)
-        x0, x1 = max(0, xs.min() - 2), min(W, xs.max() + 3)
-        source = np.where(region[:, :, None], frosting, shadowed)
-        out[y0:y1, x0:x1] = mixed_blend(source[y0:y1, x0:x1], band[y0:y1, x0:x1], out[y0:y1, x0:x1])
     return to_uint8(out)

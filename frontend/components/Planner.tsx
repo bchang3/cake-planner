@@ -47,7 +47,6 @@ const DEFAULT_TRACE: TraceParams = {
 const DEFAULT_FROSTING: FrostingParams = {
   color: "#fff1c9",
   texture: "buttercream",
-  blend: "alpha",
   depth: 1,
   scale: 1,
   seed: 0,

@@ -86,7 +86,6 @@ export type FrostingTexture =
 export type FrostingParams = {
   color: string; // #rrggbb
   texture: FrostingTexture;
-  blend: "alpha" | "mixed";
   depth: number; // texture relief, 0..3
   scale: number; // texture feature size, 0.3..3
   seed: number; // picks which real frosted-cake photo is used
@@ -101,7 +100,6 @@ export async function frostCake(
   form.append("cake", cake);
   form.append("color", params.color);
   form.append("texture", params.texture);
-  form.append("blend", params.blend);
   form.append("depth", String(params.depth));
   form.append("scale", String(params.scale));
   form.append("seed", String(params.seed));

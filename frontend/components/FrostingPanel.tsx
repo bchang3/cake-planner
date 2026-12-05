@@ -4,9 +4,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
-import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Tooltip from "@mui/material/Tooltip";
@@ -155,18 +153,6 @@ export default function FrostingPanel({
         format={(v) => `${v.toFixed(1)}x`}
         onChange={set("scale")}
       />
-      <TextField
-        select
-        size="small"
-        label="Edge blend"
-        value={params.blend}
-        onChange={(e) =>
-          set("blend")(e.target.value as FrostingParams["blend"])
-        }
-      >
-        <MenuItem value="alpha">Soft matte</MenuItem>
-        <MenuItem value="mixed">Mixed gradients (Poisson)</MenuItem>
-      </TextField>
 
       {error && <Alert severity="error">{error}</Alert>}
       <Stack direction="row" spacing={1}>
