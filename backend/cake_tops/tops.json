@@ -53,7 +53,8 @@
   "title": "chocolate frosting",
   "source": "https://www.flickr.com/photos/23797059@N02/3871703887",
   "author": "EvelynGiggles",
-  "license": "CC BY 2.0"
+  "license": "CC BY 2.0",
+  "tiles": 3
  },
  {
   "file": "ruffle/ruffle_ov143.jpg",
@@ -67,7 +68,8 @@
   "title": "A close-up of a pile of pink and green meringue candies. The candies are cone-shaped with a swirled, star-shaped top. The pink part of the candy forms the base, while the green meringue is on top.",
   "source": "https://wordpress.org/photos/photo/86567d7280/",
   "author": "Bigul Malayi",
-  "license": "CC CC0 1.0"
+  "license": "CC CC0 1.0",
+  "tiles": 2.2
  },
  {
   "file": "ruffle/ruffle_top191.jpg",

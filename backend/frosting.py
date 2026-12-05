@@ -11,7 +11,9 @@ colour and texture, using photos of real frosted cakes.
 3. Warp: a radial warp maps the source ellipse onto the plain cake's outline
    (any shape - each angle's radius is matched), so the real strokes, swirls,
    piping and lighting land on the cake at the right scale. An angled photo's
-   elliptical top is stretched back to a circle by the same warp.
+   elliptical top is stretched back to a circle by the same warp. Close-up
+   photos (a few piped stars) are instead shrunk to real size and repeated over
+   the cake with image quilting (CS445 proj 2).
 4. Recolour in Lab (colour transfer): the source's fine lightness detail is kept,
    its large tone differences are flattened so the result is the picked colour,
    and a/b are replaced by the picked colour plus a little of the source's own
@@ -31,7 +33,8 @@ from scipy import ndimage
 from functools import lru_cache
 from pathlib import Path
 
-from imaging import resize_max, to_uint8
+from imaging import bbox, resize_max, to_uint8
+from quilting import texture_transfer
 
 Texture = Literal["smooth", "buttercream", "swirl", "ruffle", "rustic"]
 TEXTURES: tuple[Texture, ...] = ("smooth", "buttercream", "swirl", "ruffle", "rustic")
@@ -84,7 +87,11 @@ def cake_mask(cake):
 
 @lru_cache
 def tops(texture: Texture):
-    """(BGR image, (cx, cy, rx, ry) in pixels) for every source top of a texture."""
+    """
+    (BGR image, (cx, cy, rx, ry) in pixels, tiles) for every source top of a texture.
+    `tiles` is set for close-up photos (a few piped stars, not a whole cake): how many
+    copies of the photo's ellipse fit across the cake at real size.
+    """
     entries = [t for t in json.loads((TOPS_DIR / "tops.json").read_text()) if t["style"] == texture]
     if not entries:
         raise ValueError(f"no cake tops for texture {texture!r}")
@@ -93,7 +100,7 @@ def tops(texture: Texture):
         img = cv2.imread(str(TOPS_DIR / t["file"]))
         h, w = img.shape[:2]
         e = t["ellipse"]
-        out.append((img, (e["cx"] * w, e["cy"] * h, e["rx"] * w, e["ry"] * h)))
+        out.append((img, (e["cx"] * w, e["cy"] * h, e["rx"] * w, e["ry"] * h), t.get("tiles")))
     return tuple(out)
 
 
@@ -160,12 +167,35 @@ def recolor(img, region, color, depth=1.0, flatten=0.35, tint=0.12):
     return cv2.cvtColor(out, cv2.COLOR_LAB2BGR) * 255
 
 
+def quilt_top(src, ellipse, tiles, region, scale=1.0, seed=0):
+    """
+    Close-up source: crop its ellipse's bounding square, shrink it so `tiles` of them span
+    the cake (bigger with `scale`), and cover the cake with image quilting (CS445 proj 2,
+    alpha=1 so only the overlap seams matter). Returns a full-size image.
+    """
+    H, W = region.shape
+    cx, cy, rx, ry = ellipse
+    crop = src[int(cy - ry) : int(cy + ry), int(cx - rx) : int(cx + rx)]
+    y0, y1, x0, x1 = bbox(region, 4, region.shape)
+    size = max(48, round(max(y1 - y0, x1 - x0) / tiles * scale))
+    sample = cv2.resize(crop, (round(size * crop.shape[1] / crop.shape[0]), size), interpolation=cv2.INTER_AREA)
+    patch = max(15, size // 3) | 1
+    np.random.seed(seed)
+    out = texture_transfer(sample, patch, patch // 4, 3, np.zeros((y1 - y0, x1 - x0)), 1.0, region=region[y0:y1, x0:x1])
+    full = np.zeros((H, W, 3), np.uint8)
+    full[y0:y1, x0:x1] = out
+    return full
+
+
 def frosted_layer(cake, region, color, texture: Texture, depth, scale, seed):
-    """Frosting image (BGR float 0..255): a real cake top warped onto the cake and recoloured."""
+    """Frosting image (BGR float 0..255): a real cake top fitted to the cake and recoloured."""
     bank = tops(texture)
-    src, ellipse = bank[seed % len(bank)]
-    warped, _ = warp_top(src, ellipse, region, scale)
-    return recolor(warped, region, color, depth)
+    src, ellipse, tiles = bank[seed % len(bank)]
+    if tiles:
+        fitted = quilt_top(src, ellipse, tiles, region, scale, seed)
+    else:
+        fitted, _ = warp_top(src, ellipse, region, scale)
+    return recolor(fitted, region, color, depth)
 
 
 def drop_shadow(cake, region, strength=0.35):
