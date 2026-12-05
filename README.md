@@ -25,6 +25,13 @@ blending them onto a top-down photo of a cake.
   - `frosting.py` – frosting: GrabCut cake mask; a photo of a real frosted cake top (`cake_tops/`, CC-licensed, see
     `cake_tops/CREDITS.md`) is radially warped onto the cake's outline and recoloured with Lab colour transfer; feathered
     matte and drop shadow.
+  - `fill.py` – region fill: click areas inside the traced outline; each connected area (outline groove + 4px gap
+    closing as the barrier) is frosted with its own colour/texture at the whole cake's texture scale, feathered in.
+    `eval_frosting.py` runs the proposal's ΔE (colour) and boundary-gradient (blending) evaluations.
+  - `insertion.py` – 3D object insertion (CS445 Project 4, image-based lighting): toppers (candles, fruit, rosettes,
+    sugar pearls, or an uploaded `.obj`) are rasterized with a pinhole camera, lit by an environment map estimated from
+    the photo (white patch + shading/drop-shadow light direction), and composited with differential rendering so the
+    cake only gains their shadows and candle glow. `eval_insertion.py` makes the report figures in `report/figures/`.
   - `imaging.py` – shared image helpers.
 
 ## Running locally
@@ -44,6 +51,10 @@ npm install && npm run dev
 ## API
 
 - `POST /frost` – form: `cake`, `color` (`#rrggbb`), `texture` (`smooth` \| `buttercream` \| `swirl` \| `ruffle` \| `rustic`), `depth` (0–3), `scale` (0.3–3), `seed` (picks the source cake photo) → frosted cake PNG
+
+- `POST /fill` – form: `cake`, `fills` (JSON list of `{x, y, color, texture}`; `x, y` = click as image fractions), optional `mask` (placed outline, same as `/trace`; omit = whole cake top), `gap` (px of outline break still treated as closed), `width` (groove px left unpainted) → filled cake PNG
+
+- `POST /insert` – form: `cake`, `objects` (JSON list of `{kind, cx, cy, size, rotation, color}`; `kind` is `candle` \| `rosette` \| `cherry` \| `strawberry` \| `pearl` \| `mesh`), optional `plain` (unfrosted photo to estimate the light from), optional `mesh` (`.obj`), `azimuth` (omit = estimate), `elevation`, `softness`, `strength` (differential-rendering c), `brightness`, `fov` → PNG; `X-Light-Azimuth` / `X-Light-Elevation` headers give the light used
 
 - `POST /edges` – form: `image`, `mode` (`auto` \| `edges` \| `lineart`), `detail` (0–1), `smoothing`, `min_length` → RGBA outline PNG of centerlines; `X-Outline-Mode` header says which mode ran
 - `POST /trace` – form: `cake`, `mask` (PNG, same aspect as cake; alpha = outline), `method` (`transfer` \| `mixed` \| `transfer+mixed`), `patch_size`, `overlap`, `tol`, `alpha`, `depth`, `width` (toothpick px) → traced cake PNG

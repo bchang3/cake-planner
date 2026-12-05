@@ -7,8 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from edges import OutlineMode, extract_outline, outline_to_rgba
+from fill import apply_fills, parse_fills
 from frosting import TEXTURES, Texture, apply_frosting
 from imaging import decode, encode_png, to_mask
+from insertion import KINDS, insert_objects, parse_toppers
 from trace_blend import METHODS, Method, trace_outline
 
 load_dotenv()
@@ -21,7 +23,7 @@ app.add_middleware(
     allow_origins=[o.strip() for o in origins if o.strip()],
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Outline-Mode"],
+    expose_headers=["X-Outline-Mode", "X-Light-Azimuth", "X-Light-Elevation"],
 )
 
 
@@ -38,7 +40,7 @@ def png_response(img):
 
 @app.get("/")
 def health():
-    return {"status": "ok", "trace_methods": METHODS, "frosting_textures": TEXTURES}
+    return {"status": "ok", "trace_methods": METHODS, "frosting_textures": TEXTURES, "object_kinds": KINDS}
 
 
 @app.post("/edges")
@@ -120,3 +122,85 @@ async def frost(
     except ValueError as e:
         raise HTTPException(422, str(e))
     return png_response(out)
+
+
+@app.post("/fill")
+async def fill(
+    cake: UploadFile = File(...),
+    fills: str = Form(
+        ..., description="JSON list of {x, y, color, texture, depth?, seed?}; x, y = click as image fractions"
+    ),
+    mask: UploadFile | None = File(
+        None, description="placed outline (same as /trace); omit to fill the whole cake top"
+    ),
+    gap: int = Form(4),
+    width: int = Form(3),
+):
+    """Cake photo + outline + click points -> each clicked area inside the outline frosted in its colour/texture."""
+    if not 1 <= gap <= 15:
+        raise HTTPException(400, "gap must be 1..15")
+    if not 1 <= width <= 15:
+        raise HTTPException(400, "width must be 1..15")
+    cake_img = await read_upload(cake)
+    mask_img = to_mask(await read_upload(mask, cv2.IMREAD_UNCHANGED)) if mask is not None else None
+    try:
+        out = apply_fills(cake_img, mask_img, parse_fills(fills), gap=gap, width=width)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return png_response(out)
+
+
+@app.post("/insert")
+async def insert(
+    cake: UploadFile = File(...),
+    objects: str = Form(..., description="JSON list of {kind, cx, cy, size, rotation, color}"),
+    plain: UploadFile | None = File(None, description="unfrosted photo to estimate the light from"),
+    mesh: UploadFile | None = File(None, description=".obj for objects of kind 'mesh'"),
+    azimuth: float | None = Form(None),
+    elevation: float | None = Form(None),
+    softness: float = Form(0.5),
+    strength: float = Form(1.0),
+    brightness: float = Form(1.0),
+    fov: float = Form(55.0),
+):
+    """
+    Cake photo + placed 3D toppers -> cake with the toppers rendered in, lit to match.
+    Omit `azimuth` to estimate the light; the light used is returned in the
+    `X-Light-Azimuth` / `X-Light-Elevation` headers (degrees).
+    """
+    if azimuth is not None and not -360 <= azimuth <= 360:
+        raise HTTPException(400, "azimuth must be -360..360")
+    if elevation is not None and not 10 <= elevation <= 90:
+        raise HTTPException(400, "elevation must be 10..90")
+    if not 0 <= softness <= 1:
+        raise HTTPException(400, "softness must be 0..1")
+    if not 0 <= strength <= 2:
+        raise HTTPException(400, "strength must be 0..2")
+    if not 0.2 <= brightness <= 3:
+        raise HTTPException(400, "brightness must be 0.2..3")
+    if not 20 <= fov <= 100:
+        raise HTTPException(400, "fov must be 20..100")
+
+    cake_img = await read_upload(cake)
+    plain_img = await read_upload(plain) if plain is not None else None
+    mesh_text = (await mesh.read()).decode("utf-8", errors="replace") if mesh is not None else None
+    try:
+        toppers = parse_toppers(objects)
+        out, light = insert_objects(
+            cake_img,
+            toppers,
+            azimuth=azimuth,
+            elevation=elevation,
+            softness=softness,
+            strength=strength,
+            brightness=brightness,
+            fov=fov,
+            mesh_text=mesh_text,
+            light_from=plain_img,
+        )
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    response = png_response(out)
+    response.headers["X-Light-Azimuth"] = f"{light.azimuth:.1f}"
+    response.headers["X-Light-Elevation"] = f"{light.elevation:.1f}"
+    return response

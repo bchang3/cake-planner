@@ -23,7 +23,11 @@ export const FROSTING_COLORS: { name: string; hex: string }[] = [
   { name: "Lavender", hex: "#cdb6e6" },
 ];
 
-const TEXTURES: { value: FrostingTexture; label: string; info: string }[] = [
+export const FROSTING_TEXTURES: {
+  value: FrostingTexture;
+  label: string;
+  info: string;
+}[] = [
   { value: "smooth", label: "Smooth", info: "Fondant-like, almost flat." },
   { value: "buttercream", label: "Buttercream", info: "Spatula strokes." },
   { value: "swirl", label: "Swirl", info: "Spiral from the centre." },
@@ -126,7 +130,7 @@ export default function FrostingPanel({
           onChange={(_, v) => v && set("texture")(v)}
           sx={{ flexWrap: "wrap" }}
         >
-          {TEXTURES.map((t) => (
+          {FROSTING_TEXTURES.map((t) => (
             <Tooltip key={t.value} title={t.info} arrow>
               <ToggleButton value={t.value}>{t.label}</ToggleButton>
             </Tooltip>

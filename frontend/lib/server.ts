@@ -105,3 +105,70 @@ export async function frostCake(
   form.append("seed", String(params.seed));
   return (await postImage("/frost", form)).blob();
 }
+
+export type TopperKind =
+  "candle" | "rosette" | "cherry" | "strawberry" | "pearl" | "mesh";
+
+export type LightParams = {
+  auto: boolean; // estimate the light direction from the photo
+  azimuth: number; // degrees clockwise from the top of the photo (used when !auto)
+  elevation: number; // degrees above the cake top
+  softness: number; // 0 = hard shadows, 1 = very soft
+  strength: number; // differential-rendering constant c (shadow strength), 0..2
+  brightness: number; // scales the estimated lighting on the objects, 0.2..3
+};
+
+/**
+ * Cake photo + placed 3D objects -> cake with the objects rendered in, plus the light
+ * direction that was used (the estimate when `params.auto`). `plain` is the unfrosted
+ * photo, used to estimate the light when the cake has synthetic frosting.
+ */
+export async function insertObjects(
+  cake: Blob,
+  objects: {
+    kind: TopperKind;
+    cx: number;
+    cy: number;
+    size: number;
+    rotation: number;
+    color: string;
+  }[],
+  params: LightParams,
+  plain: Blob | null,
+  mesh: File | null,
+): Promise<{ blob: Blob; azimuth: number; elevation: number }> {
+  const form = new FormData();
+  form.append("cake", cake);
+  form.append("objects", JSON.stringify(objects));
+  if (plain) form.append("plain", plain);
+  if (mesh) form.append("mesh", mesh);
+  if (!params.auto) form.append("azimuth", String(params.azimuth));
+  form.append("elevation", String(params.elevation));
+  form.append("softness", String(params.softness));
+  form.append("strength", String(params.strength));
+  form.append("brightness", String(params.brightness));
+  const res = await postImage("/insert", form);
+  return {
+    blob: await res.blob(),
+    azimuth: Number(res.headers.get("X-Light-Azimuth") ?? params.azimuth),
+    elevation: Number(res.headers.get("X-Light-Elevation") ?? params.elevation),
+  };
+}
+
+/**
+ * Cake photo + placed outline mask (same as /trace; null = no outline) + click points ->
+ * each clicked area inside the outline frosted in its own colour and texture.
+ */
+export async function fillAreas(
+  cake: Blob,
+  mask: Blob | null,
+  fills: { x: number; y: number; color: string; texture: FrostingTexture }[],
+  width: number,
+): Promise<Blob> {
+  const form = new FormData();
+  form.append("cake", cake);
+  if (mask) form.append("mask", mask, "mask.png");
+  form.append("fills", JSON.stringify(fills));
+  form.append("width", String(width));
+  return (await postImage("/fill", form)).blob();
+}
