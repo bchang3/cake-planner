@@ -50,7 +50,7 @@ npm install && npm run dev
 
 ## API
 
-- `POST /frost` – form: `cake`, `color` (`#rrggbb`), `texture` (`smooth` \| `buttercream` \| `swirl` \| `ruffle` \| `rustic`), `depth` (0–3), `scale` (0.3–3), `seed` (picks the source cake photo) → frosted cake PNG
+- `POST /frost` – form: `cake`, `color` (`#rrggbb`), `texture` (`buttercream` \| `swirl` \| `ruffle`), `depth` (0–3), `scale` (0.3–3), `seed` (picks the source cake photo) → frosted cake PNG
 
 - `POST /fill` – form: `cake`, `fills` (JSON list of `{x, y, color, texture}`; `x, y` = click as image fractions), optional `mask` (placed outline, same as `/trace`; omit = whole cake top), `gap` (px of outline break still treated as closed), `width` (groove px left unpainted) → filled cake PNG
 

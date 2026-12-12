@@ -1,21 +1,21 @@
 # Frosted cake tops
 
-Photos of real frosted cake tops. `tops.json` gives each file's frosted-top ellipse
-(normalized cx, cy, rx, ry), marked by hand. `frosting.py` warps that ellipse onto the plain
-cake and recolours it. All CC BY / CC BY-SA / CC0 / public domain.
+Photos of real frosting. `tops.json` gives each file's frosted area as an ellipse
+(normalized cx, cy, rx, ry), marked by hand; the buttercream and swirl files are square
+crops that are frosting edge to edge. `frosting.py` fits them to the plain cake (see its
+docstring) and recolours them.
+
+Licences: the ruffle photos are CC0. The buttercream and swirl photos are from recipe
+sites and blogs, all rights reserved, and are used here only for a class project.
+Replace them before publishing or reusing this repo.
 
 | File | Source | Author | License |
 |---|---|---|---|
-| buttercream/buttercream_top302.jpg | [frosted cake](https://www.flickr.com/photos/63871916@N00/245908954) | Nikchick | CC BY-SA 2.0 |
-| buttercream/buttercream_dl004.jpg | [File:Buttercreme in einer Glasschüssel-8493.jpg](https://commons.wikimedia.org/wiki/File:Buttercreme_in_einer_Glassch%C3%BCssel-8493.jpg) | Raimond Spekking | CC BY-SA 4.0 |
-| buttercream/buttercream_ov078.jpg | [chocolate frosting](https://www.flickr.com/photos/61404197@N00/4665625573) | seelensturm | CC BY 2.0 |
+| buttercream/buttercream_vanilla_closeup.jpg | [Vanilla frosting close-up (cropped)](https://www.recipetineats.com/tachyon/2026/04/Vanilla-frosting-close-up.jpg) | RecipeTin Eats | All rights reserved (not CC) |
+| buttercream/buttercream_chocolate_bowl.jpg | [Chocolate cupcake frosting (cropped)](https://natashaskitchen.com/wp-content/uploads/2021/04/Chocolate-Cupcakes-Frosting-7.jpg) | Natasha's Kitchen | All rights reserved (not CC) |
+| buttercream/buttercream_white_spread.jpg | [How to make frosting (cropped)](https://feelgoodfoodie.net/wp-content/uploads/2022/11/How-to-Make-Frosting-08.jpg) | Feel Good Foodie | All rights reserved (not CC) |
+| swirl/swirl_cream_rosettes.jpg | [Cream rosette cake (side, cropped)](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS6Yh2OxJ67uFOtAovCGdfQJxfdttgmu6vXfoma0PHB-OT9UI7i-6TWY0&s=10) | unknown (Google image thumbnail) | All rights reserved (not CC) |
+| swirl/swirl_pink_ombre.jpg | [Pink ombre rosette cake (side, cropped)](https://1.bp.blogspot.com/-ecqGmBKvDqc/TliSW-DxdoI/AAAAAAAACL0/1aipJ5OuX40/s1600/IMG_6407ec.jpg) | unknown (Blogspot) | All rights reserved (not CC) |
+| swirl/swirl_teal_ombre.jpg | [Teal ombre rosette cake (side, cropped)](https://eazypeazylemonsqueezee.com/wp-content/uploads/2019/06/IMG_2479-e1561942027477.jpg) | Eazy Peazy Lemon Squeezee | All rights reserved (not CC) |
 | ruffle/ruffle_top191.jpg | [A round pink cake with white and pink swirled frosting roset](https://wordpress.org/photos/photo/173696910c/) | Tawhid Sadman | CC CC0 1.0 |
-| rustic/rustic_dl011.jpg | [File:Cream butter and sugar (4675061295).jpg](https://commons.wikimedia.org/wiki/File:Cream_butter_and_sugar_(4675061295).jpg) | F_A from Ostwestfalen, Germany | CC BY 2.0 |
-| rustic/rustic_ov085.jpg | [banana-cake-chocolate-frosting 011](https://www.flickr.com/photos/22799944@N07/4778266066) | SheGotTheBeat | CC BY 2.0 |
-| smooth/smooth_top351.jpg | [pumpkin cheesecake](https://www.flickr.com/photos/53133240@N00/11133921764) | Muffet | CC BY 2.0 |
-| smooth/smooth_top327.jpg | [Cake](https://www.flickr.com/photos/32812410@N06/5308814460) | NickWhitworth | CC BY-SA 2.0 |
-| smooth/smooth_ov011.jpg | [marshmallow buttercream frosting](https://www.flickr.com/photos/61404197@N00/4767625834) | seelensturm | CC BY 2.0 |
-| swirl/swirl_top182.jpg | [Swirly Cream Cheese Icing](https://www.flickr.com/photos/19349404@N00/126274321) | goosmurf | CC BY 2.0 |
-| swirl/swirl_dl035.jpg | [File:Vegan Buttercream Frosting (8746941720).jpg](https://commons.wikimedia.org/wiki/File:Vegan_Buttercream_Frosting_(8746941720).jpg) | Veganbaking.net from USA | CC BY-SA 2.0 |
-| swirl/swirl_ov011.jpg | [marshmallow buttercream frosting](https://www.flickr.com/photos/61404197@N00/4767625834) | seelensturm | CC BY 2.0 |
 | ruffle/ruffle_top203.jpg | [A two-tiered cake, with the top tier frosted in light blue w](https://wordpress.org/photos/photo/42667f5857/) | Bigul Malayi | CC CC0 1.0 |

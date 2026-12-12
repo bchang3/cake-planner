@@ -5,19 +5,20 @@ colour and texture, using photos of real frosted cakes.
 1. Cake mask: GrabCut seeded with a centred rectangle (the cake fills the middle
    of a top-down photo), cleaned to the largest blob with holes filled, then grown
    a little so the frosting covers the sponge's edge.
-2. Source: `cake_tops/<texture>/` holds photos of real frosted cakes (CC-licensed,
-   see cake_tops/CREDITS.md); `tops.json` marks the ellipse of each frosted top.
+2. Source: `cake_tops/<texture>/` holds photos of real frosting (see
+   cake_tops/CREDITS.md); `tops.json` marks the frosted area of each as an ellipse.
    `seed` picks one.
-3. Fit to the cake, by texture:
-   - swirl / ruffle (the layout is the look): a radial warp maps the source ellipse
-     onto the plain cake's outline (any shape - each angle's radius is matched), so
-     the spiral or ring of rosettes lands on the cake whole. An angled photo's
-     elliptical top is stretched back to a circle by the same warp.
-   - smooth / buttercream / rustic: many sources are bowls of frosting with a mound,
-     a rim or a whisk in them, which a warp would stretch over the whole cake. Instead
-     the most even square of the top is found automatically and the cake is covered
-     with image quilting (CS445 proj 2) from it.
-   - close-up photos (a few piped stars) are shrunk to real size and quilted too.
+3. Fit to the cake, by source:
+   - close-ups of piping (swirl rosettes, ruffle stars; `tiles` in tops.json) are
+     shrunk to real size and repeated over the cake with image quilting (CS445
+     proj 2), with patches about one rosette wide so rosettes stay whole.
+   - a whole ruffle cake top (the ring of rosettes is the look): a radial warp maps
+     the source ellipse onto the plain cake's outline (any shape - each angle's
+     radius is matched). An angled photo's elliptical top is stretched back to a
+     circle by the same warp.
+   - buttercream: the most even square of the source (no mound, rim or tool in it)
+     is found automatically and the cake is covered with image quilting from it,
+     so no single feature of the photo is stretched over the whole cake.
 4. Recolour in Lab (colour transfer): the source's fine lightness detail is kept,
    its large tone differences are flattened so the result is the picked colour,
    and a/b are replaced by the picked colour plus a little of the source's own
@@ -40,15 +41,15 @@ from pathlib import Path
 from imaging import bbox, resize_max, to_uint8
 from quilting import texture_transfer
 
-Texture = Literal["smooth", "buttercream", "swirl", "ruffle", "rustic"]
-TEXTURES: tuple[Texture, ...] = ("smooth", "buttercream", "swirl", "ruffle", "rustic")
+Texture = Literal["buttercream", "swirl", "ruffle"]
+TEXTURES: tuple[Texture, ...] = ("buttercream", "swirl", "ruffle")
 
 WORK_MAX = 900
 MASK_MAX = 320  # GrabCut runs at this size
 TOPS_DIR = Path(__file__).parent / "cake_tops"
-# textures whose look is the whole top's layout (a spiral, a ring of rosettes): warped
-# onto the cake as one piece. The rest are re-synthesized from an even swatch.
-WARPED: frozenset[Texture] = frozenset({"swirl", "ruffle"})
+# textures whose look is the whole top's layout (a ring of rosettes): warped onto the cake
+# as one piece. The rest are re-synthesized from an even swatch.
+WARPED: frozenset[Texture] = frozenset({"ruffle"})
 SWATCH_FRAC = 0.33  # swatch half-size, as a fraction of the source ellipse's radii
 SWATCHES_ACROSS = 2.0  # the swatch is scaled to this fraction of the cake's width
 
@@ -101,6 +102,7 @@ def tops(texture: Texture):
     options["tiles"] is set for close-up photos (a few piped stars, not a whole cake): how
     many copies of the photo's ellipse fit across the cake at real size. options["fit"] =
     "warp" warps that top whole even for a quilted texture (e.g. a glossy ganache sheen).
+    options["swatch"] overrides SWATCH_FRAC for a source that is clean frosting edge to edge.
     """
     entries = [t for t in json.loads((TOPS_DIR / "tops.json").read_text()) if t["style"] == texture]
     if not entries:
@@ -110,7 +112,7 @@ def tops(texture: Texture):
         img = cv2.imread(str(TOPS_DIR / t["file"]))
         h, w = img.shape[:2]
         e = t["ellipse"]
-        opts = {"tiles": t.get("tiles"), "fit": t.get("fit")}
+        opts = {"tiles": t.get("tiles"), "fit": t.get("fit"), "swatch": t.get("swatch", SWATCH_FRAC)}
         out.append((img, (e["cx"] * w, e["cy"] * h, e["rx"] * w, e["ry"] * h), opts))
     return tuple(out)
 
@@ -222,14 +224,14 @@ def find_swatch(src, ellipse, frac=SWATCH_FRAC, steps=11):
     return src[best[1], best[2]]
 
 
-def synth_top(src, ellipse, region, scale=1.0, seed=0):
+def synth_top(src, ellipse, region, scale=1.0, seed=0, frac=SWATCH_FRAC):
     """
     Even-textured frosting for the whole cake by image quilting (CS445 proj 2) from the
     source's most even swatch, so no single mound or streak of the source is stretched
     over the cake. Returns a full-size image.
     """
     H, W = region.shape
-    swatch = find_swatch(src, ellipse)
+    swatch = find_swatch(src, ellipse, frac)
     y0, y1, x0, x1 = bbox(region, 4, region.shape)
     size = max(48, round(max(y1 - y0, x1 - x0) / SWATCHES_ACROSS * scale))
     # square: undoes the foreshortening of an angled photo
@@ -251,7 +253,7 @@ def frosted_layer(cake, region, color, texture: Texture, depth, scale, seed):
     elif texture in WARPED or opts["fit"] == "warp":
         fitted, _ = warp_top(src, ellipse, region, scale)
     else:
-        fitted = synth_top(src, ellipse, region, scale, seed)
+        fitted = synth_top(src, ellipse, region, scale, seed, opts["swatch"])
     return recolor(fitted, region, color, depth)
 
 

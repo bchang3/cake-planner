@@ -1,45 +1,93 @@
 [
  {
-  "file": "buttercream/buttercream_top302.jpg",
-  "style": "buttercream",
-  "ellipse": {
-   "cx": 0.48,
-   "cy": 0.3,
-   "rx": 0.4,
-   "ry": 0.22
-  },
-  "title": "frosted cake",
-  "source": "https://www.flickr.com/photos/63871916@N00/245908954",
-  "author": "Nikchick",
-  "license": "CC BY-SA 2.0"
- },
- {
-  "file": "buttercream/buttercream_dl004.jpg",
-  "style": "buttercream",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.48,
-   "rx": 0.3,
-   "ry": 0.2
-  },
-  "title": "File:Buttercreme in einer Glassch\u00fcssel-8493.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Buttercreme_in_einer_Glassch%C3%BCssel-8493.jpg",
-  "author": "Raimond Spekking",
-  "license": "CC BY-SA 4.0"
- },
- {
-  "file": "buttercream/buttercream_ov078.jpg",
+  "file": "buttercream/buttercream_vanilla_closeup.jpg",
   "style": "buttercream",
   "ellipse": {
    "cx": 0.5,
    "cy": 0.5,
-   "rx": 0.47,
-   "ry": 0.47
+   "rx": 0.5,
+   "ry": 0.5
   },
-  "title": "chocolate frosting",
-  "source": "https://www.flickr.com/photos/61404197@N00/4665625573",
-  "author": "seelensturm",
-  "license": "CC BY 2.0"
+  "title": "Vanilla frosting close-up (cropped)",
+  "source": "https://www.recipetineats.com/tachyon/2026/04/Vanilla-frosting-close-up.jpg",
+  "author": "RecipeTin Eats",
+  "license": "All rights reserved (not CC)",
+  "swatch": 0.7
+ },
+ {
+  "file": "buttercream/buttercream_chocolate_bowl.jpg",
+  "style": "buttercream",
+  "ellipse": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "rx": 0.5,
+   "ry": 0.5
+  },
+  "title": "Chocolate cupcake frosting (cropped)",
+  "source": "https://natashaskitchen.com/wp-content/uploads/2021/04/Chocolate-Cupcakes-Frosting-7.jpg",
+  "author": "Natasha's Kitchen",
+  "license": "All rights reserved (not CC)",
+  "swatch": 0.7
+ },
+ {
+  "file": "buttercream/buttercream_white_spread.jpg",
+  "style": "buttercream",
+  "ellipse": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "rx": 0.5,
+   "ry": 0.5
+  },
+  "title": "How to make frosting (cropped)",
+  "source": "https://feelgoodfoodie.net/wp-content/uploads/2022/11/How-to-Make-Frosting-08.jpg",
+  "author": "Feel Good Foodie",
+  "license": "All rights reserved (not CC)",
+  "swatch": 0.7
+ },
+ {
+  "file": "swirl/swirl_cream_rosettes.jpg",
+  "style": "swirl",
+  "ellipse": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "rx": 0.5,
+   "ry": 0.5
+  },
+  "tiles": 4.0,
+  "title": "Cream rosette cake (side, cropped)",
+  "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS6Yh2OxJ67uFOtAovCGdfQJxfdttgmu6vXfoma0PHB-OT9UI7i-6TWY0&s=10",
+  "author": "unknown (Google image thumbnail)",
+  "license": "All rights reserved (not CC)"
+ },
+ {
+  "file": "swirl/swirl_pink_ombre.jpg",
+  "style": "swirl",
+  "ellipse": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "rx": 0.5,
+   "ry": 0.5
+  },
+  "tiles": 2.3,
+  "title": "Pink ombre rosette cake (side, cropped)",
+  "source": "https://1.bp.blogspot.com/-ecqGmBKvDqc/TliSW-DxdoI/AAAAAAAACL0/1aipJ5OuX40/s1600/IMG_6407ec.jpg",
+  "author": "unknown (Blogspot)",
+  "license": "All rights reserved (not CC)"
+ },
+ {
+  "file": "swirl/swirl_teal_ombre.jpg",
+  "style": "swirl",
+  "ellipse": {
+   "cx": 0.5,
+   "cy": 0.5,
+   "rx": 0.5,
+   "ry": 0.5
+  },
+  "tiles": 3.0,
+  "title": "Teal ombre rosette cake (side, cropped)",
+  "source": "https://eazypeazylemonsqueezee.com/wp-content/uploads/2019/06/IMG_2479-e1561942027477.jpg",
+  "author": "Eazy Peazy Lemon Squeezee",
+  "license": "All rights reserved (not CC)"
  },
  {
   "file": "ruffle/ruffle_top203.jpg",
@@ -69,118 +117,5 @@
   "source": "https://wordpress.org/photos/photo/173696910c/",
   "author": "Tawhid Sadman",
   "license": "CC CC0 1.0"
- },
- {
-  "file": "rustic/rustic_dl011.jpg",
-  "style": "rustic",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.45,
-   "rx": 0.42,
-   "ry": 0.45
-  },
-  "title": "File:Cream butter and sugar (4675061295).jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Cream_butter_and_sugar_(4675061295).jpg",
-  "author": "F_A from Ostwestfalen, Germany",
-  "license": "CC BY 2.0"
- },
- {
-  "file": "rustic/rustic_ov085.jpg",
-  "style": "rustic",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.62,
-   "rx": 0.42,
-   "ry": 0.22
-  },
-  "title": "banana-cake-chocolate-frosting 011",
-  "source": "https://www.flickr.com/photos/22799944@N07/4778266066",
-  "author": "SheGotTheBeat",
-  "license": "CC BY 2.0"
- },
- {
-  "file": "smooth/smooth_top351.jpg",
-  "style": "smooth",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.43,
-   "rx": 0.34,
-   "ry": 0.22
-  },
-  "title": "pumpkin cheesecake",
-  "source": "https://www.flickr.com/photos/53133240@N00/11133921764",
-  "author": "Muffet",
-  "license": "CC BY 2.0"
- },
- {
-  "file": "smooth/smooth_top327.jpg",
-  "style": "smooth",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.33,
-   "rx": 0.47,
-   "ry": 0.27
-  },
-  "title": "Cake",
-  "source": "https://www.flickr.com/photos/32812410@N06/5308814460",
-  "author": "NickWhitworth",
-  "license": "CC BY-SA 2.0",
-  "fit": "warp"
- },
- {
-  "file": "smooth/smooth_ov011.jpg",
-  "style": "smooth",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.5,
-   "rx": 0.47,
-   "ry": 0.47
-  },
-  "title": "marshmallow buttercream frosting",
-  "source": "https://www.flickr.com/photos/61404197@N00/4767625834",
-  "author": "seelensturm",
-  "license": "CC BY 2.0"
- },
- {
-  "file": "swirl/swirl_top182.jpg",
-  "style": "swirl",
-  "ellipse": {
-   "cx": 0.47,
-   "cy": 0.54,
-   "rx": 0.33,
-   "ry": 0.42
-  },
-  "title": "Swirly Cream Cheese Icing",
-  "source": "https://www.flickr.com/photos/19349404@N00/126274321",
-  "author": "goosmurf",
-  "license": "CC BY 2.0"
- },
- {
-  "file": "swirl/swirl_dl035.jpg",
-  "style": "swirl",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.6,
-   "rx": 0.38,
-   "ry": 0.3
-  },
-  "title": "File:Vegan Buttercream Frosting (8746941720).jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Vegan_Buttercream_Frosting_(8746941720).jpg",
-  "author": "Veganbaking.net from USA",
-  "license": "CC BY-SA 2.0"
- },
- {
-  "file": "swirl/swirl_ov011.jpg",
-  "style": "swirl",
-  "ellipse": {
-   "cx": 0.5,
-   "cy": 0.5,
-   "rx": 0.47,
-   "ry": 0.47
-  },
-  "title": "marshmallow buttercream frosting",
-  "source": "https://www.flickr.com/photos/61404197@N00/4767625834",
-  "author": "seelensturm",
-  "license": "CC BY 2.0"
  }
 ]

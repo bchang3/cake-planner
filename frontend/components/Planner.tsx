@@ -183,7 +183,7 @@ export default function Planner() {
       x,
       y,
       color: last?.color ?? "#fbe77a",
-      texture: last?.texture ?? "smooth",
+      texture: last?.texture ?? "buttercream",
     };
     setNextFillId((n) => n + 1);
     setFills([...fills, f]);

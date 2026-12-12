@@ -40,7 +40,7 @@ CAKES = ["vanilla-in-pan", "victoria-sponge", "heart-in-pan"]
 # top-down photos for the rotation test (the three samples + two real frosted cakes)
 ROTATION_SET = [SAMPLES / f"{c}.jpg" for c in CAKES] + [
     ROOT / "cake_tops" / "ruffle" / "ruffle_top191.jpg",
-    ROOT / "cake_tops" / "smooth" / "smooth_top351.jpg",
+    ROOT / "eval_photos" / "smooth_top351.jpg",
 ]
 
 TOPPERS = [

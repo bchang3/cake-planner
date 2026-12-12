@@ -45,7 +45,7 @@ class Fill:
     x: float  # click, fraction of image width
     y: float  # click, fraction of image height
     color: str = "#fbe77a"
-    texture: Texture = "smooth"
+    texture: Texture = "buttercream"
     depth: float = 1.0
     seed: int = 0
 
@@ -64,7 +64,7 @@ def parse_fills(text):
             float(it["x"]),
             float(it["y"]),
             it.get("color", "#fbe77a"),
-            it.get("texture", "smooth"),
+            it.get("texture", "buttercream"),
             float(it.get("depth", 1.0)),
             int(it.get("seed", 0)),
         )
