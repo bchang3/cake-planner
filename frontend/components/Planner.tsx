@@ -7,15 +7,19 @@ import Stack from "@mui/material/Stack";
 import Stepper from "@mui/material/Stepper";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
+import FillPanel from "@/components/FillPanel";
 import FrostingPanel from "@/components/FrostingPanel";
 import PlacementPanel from "@/components/PlacementPanel";
 import Preview, { type View } from "@/components/Preview";
 import ReferencePanel from "@/components/ReferencePanel";
+import ToppersPanel from "@/components/ToppersPanel";
 import TraceButton from "@/components/TraceButton";
 import TracePanel from "@/components/TracePanel";
 import ImageDropzone from "@/components/ui/ImageDropzone";
 import SampleGallery from "@/components/ui/SampleGallery";
 import SettingsStep from "@/components/ui/SettingsStep";
+import { useFill } from "@/hooks/useFill";
+import { useInsertion } from "@/hooks/useInsertion";
 import { useLoadedImage } from "@/hooks/useLoadedImage";
 import { useOutline } from "@/hooks/useOutline";
 import { useTraceResults } from "@/hooks/useTraceResults";
@@ -25,8 +29,13 @@ import {
   frostCake,
   type EdgeParams,
   type FrostingParams,
+  type LightParams,
+  type TopperKind,
   type TraceParams,
 } from "@/lib/server";
+import type { FillPoint } from "@/lib/fills";
+import { newTopper, type Topper } from "@/lib/toppers";
+import { TRACE_METHODS, methodLabel } from "@/lib/traceMethods";
 import { shallowEqual } from "@/lib/utils";
 
 const DEFAULT_EDGES: EdgeParams = {
@@ -51,9 +60,24 @@ const DEFAULT_FROSTING: FrostingParams = {
   scale: 1,
   seed: 0,
 };
+const DEFAULT_LIGHT: LightParams = {
+  auto: true,
+  azimuth: -45,
+  elevation: 55,
+  softness: 0.5,
+  strength: 1,
+  brightness: 1,
+};
 const DEFAULT_OPACITY = 0.7;
 
-type StepId = "cake" | "frosting" | "reference" | "placement" | "trace";
+type StepId =
+  | "cake"
+  | "frosting"
+  | "reference"
+  | "placement"
+  | "trace"
+  | "fill"
+  | "toppers";
 
 export default function Planner() {
   const [cake, setCake] = useLoadedImage();
@@ -80,6 +104,8 @@ export default function Planner() {
     reference: true,
     placement: true,
     trace: true,
+    fill: true,
+    toppers: true,
   });
   const toggle = (id: StepId) => setExpanded((e) => ({ ...e, [id]: !e[id] }));
 
@@ -95,12 +121,29 @@ export default function Planner() {
   const [frosting, setFrosting] = useState(false);
   const [frostError, setFrostError] = useState<string | null>(null);
 
+  // region fill: click areas inside the outline, /fill frosts each one
+  const [fills, setFills] = useState<FillPoint[]>([]);
+  const [selectedFillId, setSelectedFillId] = useState<number | null>(null);
+  const [nextFillId, setNextFillId] = useState(1);
+  const [pickingFill, setPickingFill] = useState(false);
+  const fill = useFill();
+
+  // 3D objects: placed on the cake, rendered in by /insert
+  const [toppers, setToppers] = useState<Topper[]>([]);
+  const [selectedTopperId, setSelectedTopperId] = useState<number | null>(null);
+  const [nextTopperId, setNextTopperId] = useState(1);
+  const [mesh, setMesh] = useState<File | null>(null);
+  const [lightParams, setLightParams] = useState(DEFAULT_LIGHT);
+  const insertion = useInsertion();
+
   async function onCake(file: File | null, sampleId: string | null = null) {
     await setCake(file);
     setPlainCake(null);
     setFrostError(null);
     setCakeSampleId(sampleId);
     trace.clear();
+    insertion.clear();
+    fill.clear();
     setView("plan");
   }
 
@@ -121,6 +164,8 @@ export default function Planner() {
       await setCake(frosted);
       setPlainCake(base);
       trace.clear();
+      insertion.clear();
+      fill.clear();
       setView("plan");
     } catch (e) {
       setFrostError(e instanceof Error ? e.message : String(e));
@@ -134,6 +179,8 @@ export default function Planner() {
     await setCake(plainCake);
     setPlainCake(null);
     trace.clear();
+    insertion.clear();
+    fill.clear();
     setView("plan");
   }
 
@@ -154,8 +201,106 @@ export default function Planner() {
 
   async function onTrace() {
     if (!cake || !outline) return;
-    if (await trace.run(cake, outline, placement, traceParams))
+    if (await trace.run(cake, outline, placement, traceParams)) {
+      fill.clear(); // it was filled on top of the previous trace
       setView(traceParams.method);
+    }
+  }
+
+  // each step builds on the most finished cake so far:
+  // photo / frosted -> traced (the shown result, else the first) -> filled -> 3D objects
+  const shownTrace = TRACE_METHODS.find((m) => m.value === view)?.value;
+  const traceBase =
+    shownTrace && trace.results[shownTrace]
+      ? shownTrace
+      : TRACE_METHODS.map((m) => m.value).find((m) => trace.results[m]);
+  const fillBase = traceBase ? trace.results[traceBase]! : cake;
+  const fillBaseLabel = !cake
+    ? null
+    : traceBase
+      ? `traced cake (${methodLabel(traceBase)})`
+      : plainCake
+        ? "frosted cake"
+        : "cake photo";
+  const insertBase = fill.result ?? fillBase;
+  const insertBaseLabel = fill.result ? "filled cake" : fillBaseLabel;
+
+  function addFill(x: number, y: number) {
+    const last = fills[fills.length - 1];
+    const f: FillPoint = {
+      id: nextFillId,
+      x,
+      y,
+      color: last?.color ?? "#fbe77a",
+      texture: last?.texture ?? "smooth",
+    };
+    setNextFillId((n) => n + 1);
+    setFills([...fills, f]);
+    setSelectedFillId(f.id);
+  }
+
+  function removeFill(id: number) {
+    setFills(fills.filter((f) => f.id !== id));
+    if (selectedFillId === id) setSelectedFillId(null);
+  }
+
+  async function onFill() {
+    if (!cake || !fillBase) return;
+    setPickingFill(false);
+    if (
+      await fill.run(
+        fillBase,
+        cake,
+        outline,
+        placement,
+        fills,
+        traceParams.width,
+      )
+    )
+      setView("filled");
+  }
+
+  function resetFills() {
+    setFills([]);
+    setSelectedFillId(null);
+    setPickingFill(false);
+  }
+
+  function addTopper(kind: TopperKind) {
+    const t = newTopper(kind, nextTopperId, toppers.length);
+    setNextTopperId((n) => n + 1);
+    setToppers([...toppers, t]);
+    setSelectedTopperId(t.id);
+    setView("plan");
+  }
+
+  function removeTopper(id: number) {
+    setToppers(toppers.filter((t) => t.id !== id));
+    if (selectedTopperId === id) setSelectedTopperId(null);
+  }
+
+  function onMesh(file: File | null) {
+    setMesh(file);
+    if (!file) {
+      setToppers(toppers.filter((t) => t.kind !== "mesh"));
+    }
+  }
+
+  async function loadSampleMesh() {
+    const res = await fetch("/samples/meshes/star.obj");
+    if (res.ok) onMesh(new File([await res.blob()], "star.obj"));
+  }
+
+  async function onInsert() {
+    if (!insertBase) return;
+    if (await insertion.run(insertBase, plainCake, toppers, lightParams, mesh))
+      setView("toppers");
+  }
+
+  function resetToppers() {
+    setToppers([]);
+    setSelectedTopperId(null);
+    setLightParams(DEFAULT_LIGHT);
   }
 
   const steps: {
@@ -263,6 +408,66 @@ export default function Planner() {
       resetDisabled: shallowEqual(traceParams, DEFAULT_TRACE),
       content: <TracePanel params={traceParams} onParams={setTraceParams} />,
     },
+    {
+      id: "fill",
+      label: "Fill design",
+      hint: "Frost areas inside the outline",
+      done: !!fill.result,
+      reset: resetFills,
+      resetLabel: "Remove all fills",
+      resetDisabled: fills.length === 0,
+      content: (
+        <FillPanel
+          fills={fills}
+          selectedId={selectedFillId}
+          onSelect={setSelectedFillId}
+          onChange={(f) => setFills(fills.map((x) => (x.id === f.id ? f : x)))}
+          onRemove={removeFill}
+          picking={pickingFill}
+          onPicking={(on) => {
+            setPickingFill(on);
+            if (on) setView("plan");
+          }}
+          hasOutline={!!outline}
+          baseLabel={fillBaseLabel}
+          filling={fill.filling}
+          error={fill.error}
+          onFill={onFill}
+        />
+      ),
+    },
+    {
+      id: "toppers",
+      label: "3D objects",
+      hint: "Candles, fruit and piping, lit to match the photo",
+      done: !!insertion.result,
+      reset: resetToppers,
+      resetLabel: "Remove all objects and reset lighting",
+      resetDisabled:
+        toppers.length === 0 && shallowEqual(lightParams, DEFAULT_LIGHT),
+      content: (
+        <ToppersPanel
+          toppers={toppers}
+          selectedId={selectedTopperId}
+          onSelect={setSelectedTopperId}
+          onAdd={addTopper}
+          onChange={(t) =>
+            setToppers(toppers.map((x) => (x.id === t.id ? t : x)))
+          }
+          onRemove={removeTopper}
+          mesh={mesh}
+          onMesh={onMesh}
+          onSampleMesh={loadSampleMesh}
+          light={lightParams}
+          onLight={setLightParams}
+          usedLight={insertion.light}
+          baseLabel={insertBaseLabel}
+          inserting={insertion.inserting}
+          error={insertion.error}
+          onInsert={onInsert}
+        />
+      ),
+    },
   ];
 
   return (
@@ -310,6 +515,23 @@ export default function Planner() {
             onView={setView}
             onPlacement={setPlacement}
             onCake={(f) => onCake(f)}
+            toppers={toppers}
+            selectedTopperId={selectedTopperId}
+            lightAzimuth={
+              lightParams.auto
+                ? (insertion.light?.azimuth ?? lightParams.azimuth)
+                : lightParams.azimuth
+            }
+            onToppers={setToppers}
+            onSelectTopper={setSelectedTopperId}
+            toppersResult={insertion.result}
+            inserting={insertion.inserting}
+            fills={fills}
+            selectedFillId={selectedFillId}
+            onPickFill={pickingFill ? addFill : null}
+            onSelectFill={setSelectedFillId}
+            filledResult={fill.result}
+            filling={fill.filling}
           />
         </Paper>
 
