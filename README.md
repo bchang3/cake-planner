@@ -17,7 +17,7 @@ blending them onto a top-down photo of a cake.
   - `components/` – one panel per step, `Preview` + `PlacementCanvas`, and `ui/` primitives (`ImageDropzone`, `LabeledSlider`).
   - UI is MUI (theme in `lib/theme.ts`, colours in `lib/palette.ts`) with react-dropzone for uploads. Tailwind is kept for
     utilities; its colour tokens in `app/globals.css` point at MUI's CSS variables so there's one palette.
-- `backend/` – FastAPI + OpenCV + SciPy. `main.py` holds only the routes.
+- `backend/` – FastAPI + OpenCV + SciPy. `main.py` contains routes.
   - `edges.py` – outline extraction to 1px centerlines: colour Canny for photos, dark-stroke thinning for line art, auto-detected.
   - `quilting.py` – texture transfer from CS445 Project 2 (with a `region` mask).
   - `poisson.py` – mixed-gradient blending from CS445 Project 3 (vectorized, direct sparse solve).
