@@ -9,14 +9,16 @@ Edge detection, texture transfer, and mixed gradient blending to create a "tooth
 
 ## Frosting Selector
 GrabCut for getting cake mask, texture synthesis for applying frosting texture, and relighting/recolouring to match the original cake lighting:
-<img width="auto" height="300" alt="Screenshot 2026-12-11 at 10 14 52 PM" src="https://github.com/user-attachments/assets/cff50c68-2e9a-4ae1-86e5-a0500b386c8c" />
-<img width="auto" height="300" alt="Screenshot 2026-12-11 at 10 15 18 PM" src="https://github.com/user-attachments/assets/03d0e20c-bcb4-48cc-9af4-1c66ed41bb38" />
+
+<img width="auto" height="400" alt="Screenshot 2026-12-11 at 10 14 52 PM" src="https://github.com/user-attachments/assets/cff50c68-2e9a-4ae1-86e5-a0500b386c8c" />
+<img width="auto" height="400" alt="Screenshot 2026-12-11 at 10 15 18 PM" src="https://github.com/user-attachments/assets/03d0e20c-bcb4-48cc-9af4-1c66ed41bb38" />
 
 
 ## 3D Object Insertion
-Light estimation and object compositing to insert objects on top of the cake:
-<img width="auto" height="300" alt="Screenshot 2026-12-11 at 10 16 31 PM" src="https://github.com/user-attachments/assets/74b89d52-bd8b-4a12-9789-08c362fe71c9" />
-<img width="auto" height="300" alt="Screenshot 2026-12-11 at 10 19 57 PM" src="https://github.com/user-attachments/assets/d1356c23-bc9e-4185-a7b4-ddb9a80289af" />
+Light estimation and object compositing to insert objects (candles, strawberries, pearls, etc.) on top of the cake:
+
+<img width="auto" height="350" alt="Screenshot 2026-12-11 at 10 16 31 PM" src="https://github.com/user-attachments/assets/74b89d52-bd8b-4a12-9789-08c362fe71c9" />
+<img width="auto" height="350" alt="Screenshot 2026-12-11 at 10 19 57 PM" src="https://github.com/user-attachments/assets/d1356c23-bc9e-4185-a7b4-ddb9a80289af" />
 
 
 
