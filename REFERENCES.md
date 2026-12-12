@@ -74,6 +74,30 @@ sources and licences are listed separately (see [Image credits](#image-credits))
     1994. https://doi.org/10.1111/1467-8659.1330233
     — Fresnel-weighted reflections (Schlick's approximation).
 
+## Code sources
+
+- `backend/quilting.py` (image quilting / texture transfer) and `backend/poisson.py` (Poisson and mixed-gradient
+  blending) are our own implementations from CS445 Projects 2 and 3, adapted for this project (region masks,
+  vectorized direct sparse solve).
+- The rest of the code was written for this project. No code was copied from other repositories or online sources;
+  third-party code is used only through the libraries under [Software](#software).
+
+## Generative AI use
+
+- **Claude Code** (Anthropic; model Claude Opus 5.5) was used as a coding assistant. It wrote or rewrote parts of
+  the code under our direction, including:
+  - the frontend redesign: the step-by-step render pipeline, panels and Edit/Result views;
+  - the frosting method: even-swatch selection and quilting, relighting from the cake photo, room-light tint and
+    grain matching;
+  - debugging and deployment help (e.g. chunking the 3D insertion's irradiance computation to fix an
+    out-of-memory crash on the server);
+  - figure-generation scripts, the image credit files and this reference list.
+
+  All AI-written code was reviewed and tested by us, and design decisions, source images and evaluation choices
+  were ours.
+- No generative AI was used to create images. Every result figure is rendered by this project's code from the
+  credited photos.
+
 ## Software
 
 - [OpenCV](https://opencv.org/) – GrabCut, Canny, bilateral filter, morphology, colour conversion, remapping.
