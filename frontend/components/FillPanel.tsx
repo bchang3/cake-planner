@@ -1,19 +1,20 @@
 "use client";
 
+import Check from "@mui/icons-material/Check";
 import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 import FormatColorFill from "@mui/icons-material/FormatColorFill";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import ButtonBase from "@mui/material/ButtonBase";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { FROSTING_COLORS, FROSTING_TEXTURES } from "@/components/FrostingPanel";
+import ColorPicker from "@/components/ui/ColorPicker";
+import ItemCard from "@/components/ui/ItemCard";
+import TexturePicker from "@/components/ui/TexturePicker";
 import type { FillPoint } from "@/lib/fills";
+import { textureMeta } from "@/lib/frosting";
 
 type Props = {
   fills: FillPoint[];
@@ -49,19 +50,19 @@ export default function FillPanel({
 
   return (
     <Stack spacing={2}>
+      <Typography variant="caption" color="text.secondary">
+        {hasOutline
+          ? "Click inside a closed part of the outline to fill it. Click outside the design to fill the rest of the cake."
+          : "No outline yet: a click fills the whole cake top."}
+      </Typography>
       <Button
         variant={picking ? "contained" : "outlined"}
-        startIcon={<FormatColorFill />}
+        startIcon={picking ? <Check /> : <FormatColorFill />}
         disabled={disabled}
         onClick={() => onPicking(!picking)}
       >
-        {picking ? "Click areas on the cake… (done)" : "Add fill areas"}
+        {picking ? "Done adding areas" : "Add fill areas"}
       </Button>
-      <Typography variant="caption" color="text.secondary">
-        {hasOutline
-          ? "Each click fills the closed area of the outline around it; click outside the design to fill the rest of the cake."
-          : "No outline yet: a click fills the whole cake top. Add a reference image to fill inside its outline."}
-      </Typography>
 
       {fills.length > 0 && (
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
@@ -69,7 +70,7 @@ export default function FillPanel({
             <Chip
               key={f.id}
               size="small"
-              label={`${i + 1}. ${FROSTING_TEXTURES.find((t) => t.value === f.texture)!.label}`}
+              label={`${i + 1}. ${textureMeta(f.texture).label}`}
               icon={
                 <Box
                   component="span"
@@ -92,80 +93,20 @@ export default function FillPanel({
       )}
 
       {selected && (
-        <Box sx={{ p: 1.5, borderRadius: 1, bgcolor: "action.hover" }}>
-          <Stack direction="row" sx={{ alignItems: "center", mb: 1 }}>
-            <Typography variant="subtitle2" sx={{ flex: 1, fontWeight: 700 }}>
-              Fill {fills.indexOf(selected) + 1}
-            </Typography>
+        <ItemCard
+          title={`Fill ${fills.indexOf(selected) + 1}`}
+          actions={
             <Tooltip title="Remove fill" arrow>
               <IconButton size="small" onClick={() => onRemove(selected.id)}>
                 <DeleteOutlined fontSize="small" />
               </IconButton>
             </Tooltip>
-          </Stack>
-          <Box
-            sx={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 1,
-              alignItems: "center",
-              mb: 1.5,
-            }}
-          >
-            {FROSTING_COLORS.map((c) => (
-              <Tooltip key={c.hex} title={c.name} arrow>
-                <ButtonBase
-                  aria-label={c.name}
-                  aria-pressed={selected.color === c.hex}
-                  onClick={() => set("color")(c.hex)}
-                  sx={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: "50%",
-                    bgcolor: c.hex,
-                    border: 2,
-                    borderColor:
-                      selected.color === c.hex ? "primary.main" : "divider",
-                  }}
-                />
-              </Tooltip>
-            ))}
-            <Tooltip title="Custom colour" arrow>
-              <Box
-                component="input"
-                type="color"
-                aria-label="Custom fill colour"
-                value={selected.color}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  set("color")(e.target.value)
-                }
-                sx={{
-                  width: 28,
-                  height: 28,
-                  p: 0,
-                  border: 0,
-                  bgcolor: "transparent",
-                  cursor: "pointer",
-                }}
-              />
-            </Tooltip>
-          </Box>
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={selected.texture}
-            onChange={(_, v) => v && set("texture")(v)}
-            sx={{ flexWrap: "wrap" }}
-          >
-            {FROSTING_TEXTURES.map((t) => (
-              <Tooltip key={t.value} title={t.info} arrow>
-                <ToggleButton value={t.value}>{t.label}</ToggleButton>
-              </Tooltip>
-            ))}
-          </ToggleButtonGroup>
-        </Box>
+          }
+        >
+          <ColorPicker value={selected.color} onChange={set("color")} />
+          <TexturePicker value={selected.texture} onChange={set("texture")} />
+        </ItemCard>
       )}
-
     </Stack>
   );
 }

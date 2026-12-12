@@ -1,10 +1,8 @@
 "use client";
 
-import InfoOutlined from "@mui/icons-material/InfoOutlined";
 import Box from "@mui/material/Box";
 import Slider from "@mui/material/Slider";
-import Tooltip from "@mui/material/Tooltip";
-import Typography from "@mui/material/Typography";
+import FieldLabel from "@/components/ui/FieldLabel";
 
 type Props = {
   label: string;
@@ -33,29 +31,9 @@ export default function LabeledSlider({
   const id = `slider-${label.toLowerCase().replace(/\W+/g, "-")}`;
   return (
     <Box sx={{ opacity: disabled ? 0.5 : 1 }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-          <Typography id={id} variant="body2">
-            {label}
-          </Typography>
-          {info && (
-            <Tooltip title={info} placement="top" arrow>
-              <InfoOutlined
-                tabIndex={0}
-                aria-label={info}
-                sx={{ fontSize: 15, color: "text.secondary", cursor: "help" }}
-              />
-            </Tooltip>
-          )}
-        </Box>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ fontVariantNumeric: "tabular-nums" }}
-        >
-          {format(value)}
-        </Typography>
-      </Box>
+      <FieldLabel id={id} info={info} value={format(value)} mb={0}>
+        {label}
+      </FieldLabel>
       <Slider
         aria-labelledby={id}
         min={min}

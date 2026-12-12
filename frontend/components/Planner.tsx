@@ -6,10 +6,12 @@ import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Stepper from "@mui/material/Stepper";
+import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import FillPanel from "@/components/FillPanel";
 import FrostingPanel from "@/components/FrostingPanel";
+import LightingPanel from "@/components/LightingPanel";
 import PlacementPanel from "@/components/PlacementPanel";
 import Preview, {
   type Mode,
@@ -222,10 +224,9 @@ export default function Planner() {
     if (res.ok) onMesh(new File([await res.blob()], "star.obj"));
   }
 
-  function resetToppers() {
+  function removeAllToppers() {
     setToppers([]);
     setSelectedTopperId(null);
-    setLightParams(DEFAULT_LIGHT);
   }
 
   // ---- what the preview shows
@@ -263,7 +264,7 @@ export default function Planner() {
     {
       id: "base",
       label: "Base",
-      hint: "Cake photo and frosting",
+      hint: "Photo · frosting",
       status: !photo
         ? "empty"
         : sectionStatus([frostOn ? statuses.frost : "fresh"]),
@@ -294,14 +295,22 @@ export default function Planner() {
             reset={{
               label: "Reset frosting settings",
               onClick: () => setFrostingParams(DEFAULT_FROSTING),
-              disabled: shallowEqual(frostingParams, DEFAULT_FROSTING),
+              disabled: !frostOn || shallowEqual(frostingParams, DEFAULT_FROSTING),
             }}
+            control={
+              <Switch
+                size="small"
+                edge="end"
+                checked={frostOn}
+                onChange={(e) => setFrostOn(e.target.checked)}
+                slotProps={{ input: { "aria-label": "Frost the cake" } }}
+              />
+            }
           >
             <FrostingPanel
               params={frostingParams}
               onParams={setFrostingParams}
               enabled={frostOn}
-              onEnabled={setFrostOn}
             />
           </SubSection>
         </Stack>
@@ -310,7 +319,7 @@ export default function Planner() {
     {
       id: "design",
       label: "Design",
-      hint: "Outline, toothpick trace and fills",
+      hint: "Outline · trace · fills",
       status: sectionStatus([statuses.trace, statuses.fill]),
       content: (
         <Stack spacing={2.5} divider={<Divider flexItem />}>
@@ -405,35 +414,47 @@ export default function Planner() {
     {
       id: "decorate",
       label: "Decorate",
-      hint: "3D objects, lit to match the photo",
+      hint: "3D objects · lighting",
       status: sectionStatus([statuses.insert]),
       content: (
-        <SubSection
-          title="3D objects"
-          reset={{
-            label: "Remove all objects and reset lighting",
-            onClick: resetToppers,
-            disabled:
-              toppers.length === 0 && shallowEqual(lightParams, DEFAULT_LIGHT),
-          }}
-        >
-          <ToppersPanel
-            toppers={toppers}
-            selectedId={selectedTopperId}
-            onSelect={setSelectedTopperId}
-            onAdd={addTopper}
-            onChange={(t) =>
-              setToppers(toppers.map((x) => (x.id === t.id ? t : x)))
-            }
-            onRemove={removeTopper}
-            mesh={mesh}
-            onMesh={onMesh}
-            onSampleMesh={loadSampleMesh}
-            light={lightParams}
-            onLight={setLightParams}
-            usedLight={pipeline.light}
-          />
-        </SubSection>
+        <Stack spacing={2.5} divider={<Divider flexItem />}>
+          <SubSection
+            title="3D objects"
+            remove={{
+              label: "Remove all objects",
+              onClick: removeAllToppers,
+              disabled: toppers.length === 0,
+            }}
+          >
+            <ToppersPanel
+              toppers={toppers}
+              selectedId={selectedTopperId}
+              onSelect={setSelectedTopperId}
+              onAdd={addTopper}
+              onChange={(t) =>
+                setToppers(toppers.map((x) => (x.id === t.id ? t : x)))
+              }
+              onRemove={removeTopper}
+              mesh={mesh}
+              onMesh={onMesh}
+              onSampleMesh={loadSampleMesh}
+            />
+          </SubSection>
+          <SubSection
+            title="Lighting"
+            reset={{
+              label: "Reset lighting",
+              onClick: () => setLightParams(DEFAULT_LIGHT),
+              disabled: shallowEqual(lightParams, DEFAULT_LIGHT),
+            }}
+          >
+            <LightingPanel
+              light={lightParams}
+              onLight={setLightParams}
+              usedLight={pipeline.light}
+            />
+          </SubSection>
+        </Stack>
       ),
     },
   ];

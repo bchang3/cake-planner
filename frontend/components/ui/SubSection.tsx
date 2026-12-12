@@ -16,6 +16,8 @@ type Props = {
   reset?: Action;
   /** removes this part's content (an image, all fills…) */
   remove?: Action;
+  /** extra header control, e.g. an on/off switch */
+  control?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -38,7 +40,13 @@ function ActionButton({ action, icon }: { action: Action; icon: React.ReactNode 
 }
 
 /** A titled group of settings inside a section, with optional reset / remove buttons. */
-export default function SubSection({ title, reset, remove, children }: Props) {
+export default function SubSection({
+  title,
+  reset,
+  remove,
+  control,
+  children,
+}: Props) {
   return (
     <Box component="section" aria-label={title}>
       <Stack direction="row" sx={{ alignItems: "center", mb: 1, minHeight: 30 }}>
@@ -58,6 +66,7 @@ export default function SubSection({ title, reset, remove, children }: Props) {
             icon={<DeleteOutlined fontSize="small" />}
           />
         )}
+        {control}
       </Stack>
       {children}
     </Box>
