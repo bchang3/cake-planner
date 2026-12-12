@@ -47,7 +47,7 @@ import cv2
 import numpy as np
 
 from frosting import cake_mask, hex_to_bgr
-from imaging import resize_max, to_uint8
+from imaging import linear_to_srgb, luminance, resize_max, srgb_to_linear, to_uint8
 
 Kind = Literal["candle", "cherry", "strawberry", "rosette", "pearl", "mesh"]
 KINDS: tuple[Kind, ...] = ("candle", "cherry", "strawberry", "rosette", "pearl", "mesh")
@@ -65,21 +65,6 @@ MAX_FACES = 60000  # cap for uploaded meshes
 
 
 # ---------------------------------------------------------------- colour helpers
-
-
-def srgb_to_linear(img):
-    x = np.clip(img.astype(np.float32) / 255, 0, 1)
-    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
-
-
-def linear_to_srgb(x):
-    x = np.clip(x, 0, 1)
-    return 255 * np.where(x <= 0.0031308, 12.92 * x, 1.055 * x ** (1 / 2.4) - 0.055)
-
-
-def luminance(lin):
-    """Rec. 709 luminance of a linear BGR image (or (..., 3) array)."""
-    return lin[..., 0] * 0.0722 + lin[..., 1] * 0.7152 + lin[..., 2] * 0.2126
 
 
 def hex_to_linear(color):

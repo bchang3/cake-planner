@@ -20,7 +20,7 @@ export const FROSTING_TEXTURES: {
 }[] = [
   { value: "buttercream", label: "Buttercream", info: "Spatula strokes.", sources: 3 },
   { value: "swirl", label: "Swirl", info: "Piped rosette swirls all over.", sources: 3 },
-  { value: "ruffle", label: "Ruffle", info: "Piped stars and rosettes.", sources: 2 },
+  { value: "smooth", label: "Smooth", info: "Scraper-smooth, almost flat.", sources: 2 },
 ];
 
 export const textureMeta = (t: FrostingTexture) =>

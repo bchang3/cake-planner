@@ -90,32 +90,33 @@
   "license": "All rights reserved (not CC)"
  },
  {
-  "file": "ruffle/ruffle_top203.jpg",
-  "style": "ruffle",
+  "file": "smooth/smooth_white_side.jpg",
+  "style": "smooth",
   "ellipse": {
    "cx": 0.5,
-   "cy": 0.74,
-   "rx": 0.3,
-   "ry": 0.12
+   "cy": 0.5,
+   "rx": 0.5,
+   "ry": 0.5
   },
-  "tiles": 2.0,
-  "title": "A two-tiered cake, with the top tier frosted in light blue with silver and blue accents, and the bottom tier covered in white rosettes with similar accents. The cake sits on a gold-trimmed base and has a soft-focus background.",
-  "source": "https://wordpress.org/photos/photo/42667f5857/",
-  "author": "Bigul Malayi",
-  "license": "CC CC0 1.0"
+  "swatch": 0.7,
+  "title": "Easy buttercream recipe (cake side, cropped)",
+  "source": "https://sugargeekshow.com/wp-content/uploads/2015/10/easy-buttercream-recipe-1-e1568692818484.jpg",
+  "author": "Sugar Geek Show",
+  "license": "All rights reserved (not CC)"
  },
  {
-  "file": "ruffle/ruffle_top191.jpg",
-  "style": "ruffle",
+  "file": "smooth/smooth_pink_side.jpg",
+  "style": "smooth",
   "ellipse": {
-   "cx": 0.45,
+   "cx": 0.5,
    "cy": 0.5,
-   "rx": 0.27,
-   "ry": 0.225
+   "rx": 0.5,
+   "ry": 0.5
   },
-  "title": "A round pink cake with white and pink swirled frosting rosettes on top, set on a textured brown surface, creating a festive and sweet atmosphere.",
-  "source": "https://wordpress.org/photos/photo/173696910c/",
-  "author": "Tawhid Sadman",
-  "license": "CC CC0 1.0"
+  "swatch": 0.7,
+  "title": "Pink frosted cake (side, cropped)",
+  "source": "https://substackcdn.com/image/fetch/$s_!1agc!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2Fd4d3cf8b-74cc-4403-94e0-5f883d81f8b7_1800x1440.jpeg",
+  "author": "unknown (Substack)",
+  "license": "All rights reserved (not CC)"
  }
 ]

@@ -81,7 +81,7 @@ export async function traceOutline(
 }
 
 export type FrostingTexture =
-  "buttercream" | "swirl" | "ruffle";
+  "buttercream" | "swirl" | "smooth";
 
 export type FrostingParams = {
   color: string; // #rrggbb

@@ -5,24 +5,26 @@ colour and texture, using photos of real frosted cakes.
 1. Cake mask: GrabCut seeded with a centred rectangle (the cake fills the middle
    of a top-down photo), cleaned to the largest blob with holes filled, then grown
    a little so the frosting covers the sponge's edge.
-2. Source: `cake_tops/<texture>/` holds photos of real frosting (see
+2. Source: `cake_tops/<texture>/` holds square crops of real frosting (see
    cake_tops/CREDITS.md); `tops.json` marks the frosted area of each as an ellipse.
    `seed` picks one.
-3. Fit to the cake, by source:
-   - close-ups of piping (swirl rosettes, ruffle stars; `tiles` in tops.json) are
-     shrunk to real size and repeated over the cake with image quilting (CS445
-     proj 2), with patches about one rosette wide so rosettes stay whole.
-   - a whole ruffle cake top (the ring of rosettes is the look): a radial warp maps
-     the source ellipse onto the plain cake's outline (any shape - each angle's
-     radius is matched). An angled photo's elliptical top is stretched back to a
-     circle by the same warp.
-   - buttercream: the most even square of the source (no mound, rim or tool in it)
-     is found automatically and the cake is covered with image quilting from it,
-     so no single feature of the photo is stretched over the whole cake.
-4. Recolour in Lab (colour transfer): the source's fine lightness detail is kept,
-   its large tone differences are flattened so the result is the picked colour,
-   and a/b are replaced by the picked colour plus a little of the source's own
-   variation. Highlights are soft-clipped so pale colours keep their detail.
+3. Fit to the cake with image quilting (CS445 proj 2), by source:
+   - piping (swirl rosettes; `tiles` in tops.json): shrunk to real size and
+     repeated over the cake, with patches about one rosette wide so rosettes stay
+     whole.
+   - spread frosting (buttercream, smooth): the most even square of the source (no
+     mound, rim or tool in it) is found automatically and the cake is covered from
+     it, so no single feature of the photo is stretched over the whole cake.
+   - a source marked `"fit": "warp"` is instead mapped onto the cake whole by a
+     radial warp (each angle's radius matched to the cake's outline), for a top
+     whose layout is the look. No current source uses it.
+4. Relight and recolour: the frosting takes the *cake photo's* lighting, not the
+   frosting photo's. The picked colour is lit in linear light by the photo's light
+   gradient (a robust plane fit shared with the counter around the cake, so browning
+   isn't mistaken for shadow) and tinted by the room light's colour (white patch).
+   In Lab, only the source's fine lightness detail is kept on top, plus a little of
+   its own a/b variation. Highlights are soft-clipped so pale colours keep detail.
+   Last, luma noise is added to match the photo's grain (Immerkaer's estimate).
 5. Composite with a feathered matte and a drop shadow on the board/pan.
    (Mixed-gradient blending was tried for the edge but the plain cake's crust
    gradients win there and leave a halo, so it isn't offered.)
@@ -38,20 +40,22 @@ from scipy import ndimage
 from functools import lru_cache
 from pathlib import Path
 
-from imaging import bbox, resize_max, to_uint8
+from imaging import bbox, linear_to_srgb, luminance, noise_sigma, resize_max, srgb_to_linear, to_uint8
 from quilting import texture_transfer
 
-Texture = Literal["buttercream", "swirl", "ruffle"]
-TEXTURES: tuple[Texture, ...] = ("buttercream", "swirl", "ruffle")
+Texture = Literal["buttercream", "swirl", "smooth"]
+TEXTURES: tuple[Texture, ...] = ("buttercream", "swirl", "smooth")
 
 WORK_MAX = 900
 MASK_MAX = 320  # GrabCut runs at this size
 TOPS_DIR = Path(__file__).parent / "cake_tops"
-# textures whose look is the whole top's layout (a ring of rosettes): warped onto the cake
-# as one piece. The rest are re-synthesized from an even swatch.
-WARPED: frozenset[Texture] = frozenset({"ruffle"})
 SWATCH_FRAC = 0.33  # swatch half-size, as a fraction of the source ellipse's radii
 SWATCHES_ACROSS = 2.0  # the swatch is scaled to this fraction of the cake's width
+# scene lighting (see scene_light): how much of the photo's measured light gradient the
+# frosting takes (some of it is really uneven browning), and the clamp on the result
+SHADE_STRENGTH = 0.6
+SHADE_RANGE = (0.7, 1.3)
+TINT_STRENGTH = 0.6  # how much of the room light's colour cast the frosting takes
 
 
 def hex_to_bgr(color: str):
@@ -156,11 +160,66 @@ def soft_clip(L, knee=84.0, top=99.0):
     return np.where(L > knee, knee + (top - knee) * np.tanh(over / (top - knee)), L)
 
 
-def recolor(img, region, color, depth=1.0, flatten=0.35, tint=0.12):
+def scene_light(photo, region):
     """
-    Lab colour transfer: keep `img`'s fine lightness detail (x `depth`), keep only `flatten`
-    of its large-scale tone changes, and move its colour to `color` (keeping `tint` of the
-    source's own a/b variation).
+    How the photo lights the cake top, so the frosting can be lit the same way instead of
+    keeping the frosting photo's own lighting.
+
+    shade: smooth multiplicative light gradient over the image (1 = typical on the cake).
+      log-luminance is fitted, robustly, by a plane shared by the cake top and a ring of
+      counter just outside the pan, each with its own albedo offset. The counter has no
+      browning, so it keeps crust and cracks from passing as light; a plane can't follow
+      the darker crust ring either. Only SHADE_STRENGTH of it is used, clamped.
+    illum: the room light's colour (BGR, mean 1), from the brightest 2% of the photo (a
+      white patch, as in insertion.estimate_light); TINT_STRENGTH of it is used.
+    """
+    lin = srgb_to_linear(photo)
+    Y = luminance(lin)
+    H, W = region.shape
+    radius = np.sqrt(region.sum() / np.pi)
+
+    def grown(px):
+        px = max(1, int(px))
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * px + 1, 2 * px + 1))
+        return cv2.dilate(region.astype(np.uint8), k).astype(bool)
+
+    ring = grown(0.45 * radius) & ~grown(0.15 * radius)  # skips the pan's rim
+    ys, xs = np.nonzero(region | ring)
+    inside = region[ys, xs].astype(np.float64)
+    A = np.stack([inside, 1 - inside, xs / radius, ys / radius], 1)
+    b = np.log(Y[ys, xs] + 1e-4)
+    w = np.ones(len(b))
+    for _ in range(5):  # iteratively reweighted least squares: specks and veins count less
+        coef = np.linalg.lstsq(A * w[:, None], b * w, rcond=None)[0]
+        r = b - A @ coef
+        w = 1 / (1 + (r / (1.5 * np.median(np.abs(r)) + 1e-6)) ** 2)
+    yy, xx = np.mgrid[0:H, 0:W]
+    log_shade = (coef[2] * xx + coef[3] * yy) / radius
+    log_shade -= np.median(log_shade[region])
+    shade = np.clip(np.exp(SHADE_STRENGTH * log_shade), *SHADE_RANGE)
+
+    white = lin.reshape(-1, 3)[Y.ravel() >= np.percentile(Y, 98)].mean(0)
+    illum = 1 + TINT_STRENGTH * (white / max(white.mean(), 1e-6) - 1)
+    return shade.astype(np.float32), illum.astype(np.float32)
+
+
+def match_noise(img, photo, region, seed=0):
+    """Add luma noise so the frosting is as grainy as the photo it's composited into."""
+    want = noise_sigma(cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY), region)
+    have = noise_sigma(cv2.cvtColor(to_uint8(img), cv2.COLOR_BGR2GRAY), region)
+    add = np.sqrt(max(0.0, want**2 - have**2))
+    if add < 0.1:
+        return img
+    rng = np.random.default_rng(seed)
+    return img + rng.normal(0, add, img.shape[:2]).astype(np.float32)[..., None]
+
+
+def recolor(img, region, color, depth=1.0, tint=0.12, shade=None, illum=None):
+    """
+    Lab colour transfer: keep `img`'s fine lightness detail (x `depth`) and move its colour
+    to `color` (keeping `tint` of the source's own a/b variation). The source photo's own
+    large-scale lighting is dropped: the colour is lit by `shade` (per-pixel multiplier) and
+    `illum` (BGR light colour) from scene_light() in linear light, or evenly if they're None.
     """
     lab = cv2.cvtColor(img.astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
     radius = np.sqrt(region.sum() / np.pi)
@@ -171,12 +230,14 @@ def recolor(img, region, color, depth=1.0, flatten=0.35, tint=0.12):
     broad = cv2.GaussianBlur(L * m, (0, 0), sigma) / inside
     med = [float(np.median(lab[:, :, i][region])) for i in range(3)]
 
-    target = cv2.cvtColor(hex_to_bgr(color)[None, None].astype(np.float32) / 255, cv2.COLOR_BGR2LAB)[0, 0]
+    albedo = srgb_to_linear(hex_to_bgr(color)[None, None])  # (1, 1, 3)
+    lit = albedo * (1 if illum is None else illum) * (1 if shade is None else shade[..., None])
+    target = cv2.cvtColor((linear_to_srgb(lit) / 255).astype(np.float32), cv2.COLOR_BGR2LAB)
     out = np.empty_like(lab)
-    Lf = min(float(target[0]), 93.0) + depth * (L - broad) + flatten * (broad - med[0])
+    Lf = np.minimum(target[:, :, 0], 93.0) + depth * (L - broad)
     out[:, :, 0] = np.clip(soft_clip(Lf), 0, 100)
-    out[:, :, 1] = target[1] + tint * (lab[:, :, 1] - med[1])
-    out[:, :, 2] = target[2] + tint * (lab[:, :, 2] - med[2])
+    out[:, :, 1] = target[:, :, 1] + tint * (lab[:, :, 1] - med[1])
+    out[:, :, 2] = target[:, :, 2] + tint * (lab[:, :, 2] - med[2])
     return cv2.cvtColor(out, cv2.COLOR_LAB2BGR) * 255
 
 
@@ -245,16 +306,20 @@ def synth_top(src, ellipse, region, scale=1.0, seed=0, frac=SWATCH_FRAC):
 
 
 def frosted_layer(cake, region, color, texture: Texture, depth, scale, seed):
-    """Frosting image (BGR float 0..255) from a real frosted-cake photo, recoloured."""
+    """
+    Frosting image (BGR float 0..255) from a real frosting photo, recoloured and lit like
+    `cake` (the photo it's going into), with that photo's grain.
+    """
     bank = tops(texture)
     src, ellipse, opts = bank[seed % len(bank)]
     if opts["tiles"]:
         fitted = quilt_top(src, ellipse, opts["tiles"], region, scale, seed)
-    elif texture in WARPED or opts["fit"] == "warp":
+    elif opts["fit"] == "warp":
         fitted, _ = warp_top(src, ellipse, region, scale)
     else:
         fitted = synth_top(src, ellipse, region, scale, seed, opts["swatch"])
-    return recolor(fitted, region, color, depth)
+    shade, illum = scene_light(cake, region)
+    return match_noise(recolor(fitted, region, color, depth, shade=shade, illum=illum), cake, region, seed)
 
 
 def drop_shadow(cake, region, strength=0.35):

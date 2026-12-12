@@ -54,6 +54,30 @@ def center_crop(img, center, size):
     return img[y0 : y0 + h, x0 : x0 + w]
 
 
+def srgb_to_linear(img):
+    x = np.clip(np.asarray(img, np.float32) / 255, 0, 1)
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+
+
+def linear_to_srgb(x):
+    x = np.clip(x, 0, 1)
+    return 255 * np.where(x <= 0.0031308, 12.92 * x, 1.055 * x ** (1 / 2.4) - 0.055)
+
+
+def luminance(lin):
+    """Rec. 709 luminance of a linear BGR image (or (..., 3) array)."""
+    return lin[..., 0] * 0.0722 + lin[..., 1] * 0.7152 + lin[..., 2] * 0.2126
+
+
+def noise_sigma(gray, mask=None):
+    """Std of the image's additive noise, in grey levels (Immerkaer's fast estimate)."""
+    N = np.array([[1, -2, 1], [-2, 4, -2], [1, -2, 1]], np.float32)
+    conv = np.abs(cv2.filter2D(np.asarray(gray, np.float32), -1, N))
+    if mask is not None:
+        conv = conv[mask]
+    return float(np.sqrt(np.pi / 2) / 6 * conv.mean())
+
+
 def to_uint8(img):
     return np.clip(img, 0, 255).astype(np.uint8)
 
