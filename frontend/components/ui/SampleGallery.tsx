@@ -41,7 +41,19 @@ export default function SampleGallery({
         {samples.map((s) => {
           const selected = s.id === selectedId;
           return (
-            <Tooltip key={s.id} title={s.name} placement="top">
+            <Tooltip
+              key={s.id}
+              title={
+                <>
+                  {s.name}
+                  <br />
+                  <Box component="span" sx={{ opacity: 0.8 }}>
+                    Image: {s.owner}
+                  </Box>
+                </>
+              }
+              placement="top"
+            >
               <ImageListItem
                 component={ButtonBase}
                 onClick={() => onSelect(s)}

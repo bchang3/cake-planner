@@ -37,9 +37,9 @@ blending them onto a top-down photo of a cake.
   - `quilting.py` – texture transfer from CS445 Project 2 (with a `region` mask).
   - `poisson.py` – mixed-gradient blending from CS445 Project 3 (vectorized, direct sparse solve).
   - `trace_blend.py` – toothpick trace: groove source (texture transfer or shading) + blend (alpha or mixed gradients).
-  - `frosting.py` – frosting: GrabCut cake mask; a photo of a real frosted cake top (`cake_tops/`, CC-licensed, see
-    `cake_tops/CREDITS.md`) is radially warped onto the cake's outline and recoloured with Lab colour transfer; feathered
-    matte and drop shadow.
+  - `frosting.py` – frosting: GrabCut cake mask; a photo of real frosting (`cake_tops/`, see `cake_tops/CREDITS.md`)
+    covers the cake by image quilting from its most even swatch, is recoloured with Lab colour transfer and relit with
+    the cake photo's own light gradient, room-light tint and grain; feathered matte and drop shadow.
   - `fill.py` – region fill: click areas inside the traced outline; each connected area (outline groove + 4px gap
     closing as the barrier) is frosted with its own colour/texture at the whole cake's texture scale, feathered in.
     `eval_frosting.py` runs the proposal's ΔE (colour) and boundary-gradient (blending) evaluations.
@@ -73,3 +73,15 @@ npm install && npm run dev
 
 - `POST /edges` – form: `image`, `mode` (`auto` \| `edges` \| `lineart`), `detail` (0–1), `smoothing`, `min_length` → RGBA outline PNG of centerlines; `X-Outline-Mode` header says which mode ran
 - `POST /trace` – form: `cake`, `mask` (PNG, same aspect as cake; alpha = outline), `method` (`transfer` \| `mixed` \| `transfer+mixed`), `patch_size`, `overlap`, `tol`, `alpha`, `depth`, `width` (toothpick px) → traced cake PNG
+
+## Credits
+
+All third-party images are used only for this class project. Most are all rights reserved,
+not openly licensed, and should be replaced before this repo is published or reused.
+
+- Sample cake photos and reference designs (`frontend/public/samples/`): [`frontend/public/samples/CREDITS.md`](frontend/public/samples/CREDITS.md).
+  The app also shows each sample's owner when you hover over it.
+- Frosting source photos (`backend/cake_tops/`): [`backend/cake_tops/CREDITS.md`](backend/cake_tops/CREDITS.md).
+- Evaluation-only photos (`backend/eval_photos/`): [`backend/eval_photos/CREDITS.md`](backend/eval_photos/CREDITS.md).
+- Report figures (`report/figures/`) and the screenshots above are made by this project from the images listed
+  in those files.
