@@ -2,7 +2,6 @@
 
 import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 import FormatColorFill from "@mui/icons-material/FormatColorFill";
-import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
@@ -26,14 +25,11 @@ type Props = {
   picking: boolean;
   onPicking: (on: boolean) => void;
   hasOutline: boolean;
-  /** what the fills will be applied to, e.g. "traced cake (Transfer + mixed)" */
-  baseLabel: string | null;
-  filling: boolean;
-  error: string | null;
-  onFill: () => void;
+  /** no cake photo yet */
+  disabled: boolean;
 };
 
-/** Step: click areas inside the outline and frost each in its own colour and texture. */
+/** Click areas inside the outline and frost each in its own colour and texture (applied by Render). */
 export default function FillPanel({
   fills,
   selectedId,
@@ -43,10 +39,7 @@ export default function FillPanel({
   picking,
   onPicking,
   hasOutline,
-  baseLabel,
-  filling,
-  error,
-  onFill,
+  disabled,
 }: Props) {
   const selected = fills.find((f) => f.id === selectedId) ?? null;
   const set =
@@ -59,7 +52,7 @@ export default function FillPanel({
       <Button
         variant={picking ? "contained" : "outlined"}
         startIcon={<FormatColorFill />}
-        disabled={!baseLabel}
+        disabled={disabled}
         onClick={() => onPicking(!picking)}
       >
         {picking ? "Click areas on the cake… (done)" : "Add fill areas"}
@@ -173,24 +166,6 @@ export default function FillPanel({
         </Box>
       )}
 
-      {error && <Alert severity="error">{error}</Alert>}
-      <Stack spacing={0.75}>
-        <Button
-          variant="contained"
-          startIcon={<FormatColorFill />}
-          disabled={!baseLabel || fills.length === 0 || filling}
-          loading={filling}
-          loadingPosition="start"
-          onClick={onFill}
-        >
-          {filling ? "Filling…" : "Fill areas"}
-        </Button>
-        {baseLabel && (
-          <Typography variant="caption" color="text.secondary">
-            Fills the {baseLabel}.
-          </Typography>
-        )}
-      </Stack>
     </Stack>
   );
 }

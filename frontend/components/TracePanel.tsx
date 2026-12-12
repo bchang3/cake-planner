@@ -18,7 +18,7 @@ type Props = {
   onParams: (params: TraceParams) => void;
 };
 
-/** Step 4: blending method, groove shape and texture-transfer parameters (the button is in TraceButton). */
+/** Step 4: blending method, groove shape and texture-transfer parameters (applied by Render). */
 export default function TracePanel({ params, onParams }: Props) {
   const set =
     <K extends keyof TraceParams>(key: K) =>

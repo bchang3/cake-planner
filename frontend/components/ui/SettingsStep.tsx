@@ -1,46 +1,58 @@
 "use client";
 
 import ExpandMore from "@mui/icons-material/ExpandMore";
-import RestartAlt from "@mui/icons-material/RestartAlt";
 import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import Step, { type StepProps } from "@mui/material/Step";
 import StepButton from "@mui/material/StepButton";
 import StepContent from "@mui/material/StepContent";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+
+/**
+ * empty: nothing set up · todo: set up, never rendered · fresh: rendered and current ·
+ * outdated: settings changed since the last render · running · error
+ */
+export type SectionStatus =
+  "empty" | "todo" | "fresh" | "outdated" | "running" | "error";
+
+const BADGES: Partial<
+  Record<
+    SectionStatus,
+    { label: string; color: "default" | "warning" | "error" }
+  >
+> = {
+  todo: { label: "Not rendered", color: "default" },
+  outdated: { label: "Outdated", color: "warning" },
+  error: { label: "Failed", color: "error" },
+};
 
 type Props = Omit<StepProps, "children" | "expanded" | "completed"> & {
   label: string;
   hint?: string;
-  completed: boolean;
+  status: SectionStatus;
   expanded: boolean;
   onToggle: () => void;
-  onReset: () => void;
-  resetLabel: string;
-  /** Disable reset when the section is already in its initial state. */
-  resetDisabled?: boolean;
   children: React.ReactNode;
 };
 
 /**
- * Collapsible vertical-stepper section with a reset button.
- * Extra props (`index`, `last`) injected by <Stepper> are forwarded to <Step>.
+ * Collapsible vertical-stepper section whose header shows whether its part of the
+ * render is current. Extra props (`index`, `last`) injected by <Stepper> go to <Step>.
  */
 export default function SettingsStep({
   label,
   hint,
-  completed,
+  status,
   expanded,
   onToggle,
-  onReset,
-  resetLabel,
-  resetDisabled,
   children,
   ...stepProps
 }: Props) {
+  const badge = BADGES[status];
   return (
-    <Step {...stepProps} completed={completed} expanded={expanded}>
+    <Step {...stepProps} completed={status === "fresh"} expanded={expanded}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
         <StepButton
           onClick={onToggle}
@@ -63,19 +75,15 @@ export default function SettingsStep({
         >
           {label}
         </StepButton>
-        <Tooltip title={resetLabel}>
-          {/* span keeps the tooltip working while the button is disabled */}
-          <span>
-            <IconButton
-              size="small"
-              aria-label={resetLabel}
-              disabled={resetDisabled}
-              onClick={onReset}
-            >
-              <RestartAlt fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
+        {status === "running" && <CircularProgress size={16} sx={{ mx: 1 }} />}
+        {badge && (
+          <Chip
+            size="small"
+            variant="outlined"
+            label={badge.label}
+            color={badge.color}
+          />
+        )}
         <IconButton
           size="small"
           aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}

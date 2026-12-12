@@ -1,10 +1,12 @@
 "use client";
 
-import Alert from "@mui/material/Alert";
+import Shuffle from "@mui/icons-material/Shuffle";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Tooltip from "@mui/material/Tooltip";
@@ -38,26 +40,17 @@ export const FROSTING_TEXTURES: {
 type Props = {
   params: FrostingParams;
   onParams: (params: FrostingParams) => void;
-  hasCake: boolean;
-  frosted: boolean;
-  frosting: boolean;
-  error: string | null;
-  onApply: () => void;
-  onShuffle: () => void;
-  onRemove: () => void;
+  /** off = the cake photo is used as it is */
+  enabled: boolean;
+  onEnabled: (enabled: boolean) => void;
 };
 
-/** Step: pick a frosting colour + texture and apply it to the plain cake photo. */
+/** Frosting colour + texture for the plain cake photo (applied by Render). */
 export default function FrostingPanel({
   params,
   onParams,
-  hasCake,
-  frosted,
-  frosting,
-  error,
-  onApply,
-  onShuffle,
-  onRemove,
+  enabled,
+  onEnabled,
 }: Props) {
   const set =
     <K extends keyof FrostingParams>(key: K) =>
@@ -66,6 +59,23 @@ export default function FrostingPanel({
 
   return (
     <Stack spacing={2}>
+      <FormControlLabel
+        control={
+          <Switch
+            checked={enabled}
+            onChange={(e) => onEnabled(e.target.checked)}
+          />
+        }
+        label="Frost the cake"
+      />
+      <Stack
+        spacing={2}
+        aria-disabled={!enabled}
+        sx={{
+          opacity: enabled ? 1 : 0.45,
+          pointerEvents: enabled ? "auto" : "none",
+        }}
+      >
       <Box>
         <Typography variant="body2" sx={{ mb: 1 }}>
           Colour
@@ -158,31 +168,16 @@ export default function FrostingPanel({
         onChange={set("scale")}
       />
 
-      {error && <Alert severity="error">{error}</Alert>}
-      <Stack direction="row" spacing={1}>
+      <Tooltip title="Use a different real cake photo for this texture" arrow>
         <Button
-          variant="contained"
-          disabled={!hasCake || frosting}
-          onClick={onApply}
+          size="small"
+          startIcon={<Shuffle />}
+          sx={{ alignSelf: "flex-start" }}
+          onClick={() => set("seed")(params.seed + 1)}
         >
-          {frosting
-            ? "Frosting…"
-            : frosted
-              ? "Re-apply frosting"
-              : "Apply frosting"}
+          Shuffle source photo
         </Button>
-        <Tooltip title="Use a different real cake photo for this texture" arrow>
-          <span>
-            <Button disabled={!hasCake || frosting} onClick={onShuffle}>
-              Shuffle
-            </Button>
-          </span>
-        </Tooltip>
-        {frosted && (
-          <Button onClick={onRemove} disabled={frosting}>
-            Remove
-          </Button>
-        )}
+      </Tooltip>
       </Stack>
     </Stack>
   );
