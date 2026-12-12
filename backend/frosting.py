@@ -8,12 +8,16 @@ colour and texture, using photos of real frosted cakes.
 2. Source: `cake_tops/<texture>/` holds photos of real frosted cakes (CC-licensed,
    see cake_tops/CREDITS.md); `tops.json` marks the ellipse of each frosted top.
    `seed` picks one.
-3. Warp: a radial warp maps the source ellipse onto the plain cake's outline
-   (any shape - each angle's radius is matched), so the real strokes, swirls,
-   piping and lighting land on the cake at the right scale. An angled photo's
-   elliptical top is stretched back to a circle by the same warp. Close-up
-   photos (a few piped stars) are instead shrunk to real size and repeated over
-   the cake with image quilting (CS445 proj 2).
+3. Fit to the cake, by texture:
+   - swirl / ruffle (the layout is the look): a radial warp maps the source ellipse
+     onto the plain cake's outline (any shape - each angle's radius is matched), so
+     the spiral or ring of rosettes lands on the cake whole. An angled photo's
+     elliptical top is stretched back to a circle by the same warp.
+   - smooth / buttercream / rustic: many sources are bowls of frosting with a mound,
+     a rim or a whisk in them, which a warp would stretch over the whole cake. Instead
+     the most even square of the top is found automatically and the cake is covered
+     with image quilting (CS445 proj 2) from it.
+   - close-up photos (a few piped stars) are shrunk to real size and quilted too.
 4. Recolour in Lab (colour transfer): the source's fine lightness detail is kept,
    its large tone differences are flattened so the result is the picked colour,
    and a/b are replaced by the picked colour plus a little of the source's own
@@ -42,6 +46,11 @@ TEXTURES: tuple[Texture, ...] = ("smooth", "buttercream", "swirl", "ruffle", "ru
 WORK_MAX = 900
 MASK_MAX = 320  # GrabCut runs at this size
 TOPS_DIR = Path(__file__).parent / "cake_tops"
+# textures whose look is the whole top's layout (a spiral, a ring of rosettes): warped
+# onto the cake as one piece. The rest are re-synthesized from an even swatch.
+WARPED: frozenset[Texture] = frozenset({"swirl", "ruffle"})
+SWATCH_FRAC = 0.33  # swatch half-size, as a fraction of the source ellipse's radii
+SWATCHES_ACROSS = 2.0  # the swatch is scaled to this fraction of the cake's width
 
 
 def hex_to_bgr(color: str):
@@ -88,9 +97,10 @@ def cake_mask(cake):
 @lru_cache
 def tops(texture: Texture):
     """
-    (BGR image, (cx, cy, rx, ry) in pixels, tiles) for every source top of a texture.
-    `tiles` is set for close-up photos (a few piped stars, not a whole cake): how many
-    copies of the photo's ellipse fit across the cake at real size.
+    (BGR image, (cx, cy, rx, ry) in pixels, options) for every source top of a texture.
+    options["tiles"] is set for close-up photos (a few piped stars, not a whole cake): how
+    many copies of the photo's ellipse fit across the cake at real size. options["fit"] =
+    "warp" warps that top whole even for a quilted texture (e.g. a glossy ganache sheen).
     """
     entries = [t for t in json.loads((TOPS_DIR / "tops.json").read_text()) if t["style"] == texture]
     if not entries:
@@ -100,7 +110,8 @@ def tops(texture: Texture):
         img = cv2.imread(str(TOPS_DIR / t["file"]))
         h, w = img.shape[:2]
         e = t["ellipse"]
-        out.append((img, (e["cx"] * w, e["cy"] * h, e["rx"] * w, e["ry"] * h), t.get("tiles")))
+        opts = {"tiles": t.get("tiles"), "fit": t.get("fit")}
+        out.append((img, (e["cx"] * w, e["cy"] * h, e["rx"] * w, e["ry"] * h), opts))
     return tuple(out)
 
 
@@ -187,14 +198,60 @@ def quilt_top(src, ellipse, tiles, region, scale=1.0, seed=0):
     return full
 
 
+def find_swatch(src, ellipse, frac=SWATCH_FRAC, steps=11):
+    """
+    The most even square of frosting inside the source top's ellipse: the window (in the
+    top's own frame, so a square on the cake) with the least large-scale tone change -
+    no mound, bowl rim or whisk - and no blown-out highlights.
+    """
+    cx, cy, rx, ry = ellipse
+    hx, hy = rx * frac, ry * frac
+    L = cv2.cvtColor(src, cv2.COLOR_BGR2LAB)[:, :, 0].astype(np.float32)
+    broad = cv2.GaussianBlur(L, (0, 0), max(2.0, hy / 3))
+    best = None
+    for u in np.linspace(-1, 1, steps):
+        for v in np.linspace(-1, 1, steps):
+            # keep the window's corners inside the ellipse
+            if (abs(u) * (1 - frac) + frac) ** 2 + (abs(v) * (1 - frac) + frac) ** 2 > 1:
+                continue
+            x, y = cx + u * (rx - hx), cy + v * (ry - hy)
+            ys, xs = slice(int(y - hy), int(y + hy)), slice(int(x - hx), int(x + hx))
+            score = broad[ys, xs].std() + 200 * (L[ys, xs] > 250).mean()
+            if best is None or score < best[0]:
+                best = (score, ys, xs)
+    return src[best[1], best[2]]
+
+
+def synth_top(src, ellipse, region, scale=1.0, seed=0):
+    """
+    Even-textured frosting for the whole cake by image quilting (CS445 proj 2) from the
+    source's most even swatch, so no single mound or streak of the source is stretched
+    over the cake. Returns a full-size image.
+    """
+    H, W = region.shape
+    swatch = find_swatch(src, ellipse)
+    y0, y1, x0, x1 = bbox(region, 4, region.shape)
+    size = max(48, round(max(y1 - y0, x1 - x0) / SWATCHES_ACROSS * scale))
+    # square: undoes the foreshortening of an angled photo
+    sample = cv2.resize(swatch, (size, size), interpolation=cv2.INTER_AREA)
+    patch = max(15, size // 5) | 1
+    np.random.seed(seed)
+    out = texture_transfer(sample, patch, patch // 4, 10, np.zeros((y1 - y0, x1 - x0)), 1.0, region=region[y0:y1, x0:x1])
+    full = np.zeros((H, W, 3), np.uint8)
+    full[y0:y1, x0:x1] = out
+    return full
+
+
 def frosted_layer(cake, region, color, texture: Texture, depth, scale, seed):
-    """Frosting image (BGR float 0..255): a real cake top fitted to the cake and recoloured."""
+    """Frosting image (BGR float 0..255) from a real frosted-cake photo, recoloured."""
     bank = tops(texture)
-    src, ellipse, tiles = bank[seed % len(bank)]
-    if tiles:
-        fitted = quilt_top(src, ellipse, tiles, region, scale, seed)
-    else:
+    src, ellipse, opts = bank[seed % len(bank)]
+    if opts["tiles"]:
+        fitted = quilt_top(src, ellipse, opts["tiles"], region, scale, seed)
+    elif texture in WARPED or opts["fit"] == "warp":
         fitted, _ = warp_top(src, ellipse, region, scale)
+    else:
+        fitted = synth_top(src, ellipse, region, scale, seed)
     return recolor(fitted, region, color, depth)
 
 

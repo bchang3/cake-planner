@@ -19,7 +19,11 @@ export const STAGE_META: Record<
   StageId,
   { label: string; result: string; running: string }
 > = {
-  frost: { label: "Frosting", result: "Frosted", running: "Frosting the cake…" },
+  frost: {
+    label: "Frosting",
+    result: "Frosted",
+    running: "Frosting the cake… a few seconds",
+  },
   trace: {
     label: "Trace",
     result: "Traced",
