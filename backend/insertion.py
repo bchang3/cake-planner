@@ -58,6 +58,7 @@ WHITE_ALBEDO = 0.85  # assumed albedo of the photo's white patch
 KEY_SHARE = 0.6  # fraction of the cake top's irradiance that comes from the key light
 DEFAULT_ELEVATION = 55.0
 ENV_H = 32  # equirectangular env map is ENV_H x 2*ENV_H
+IRRADIANCE_CHUNK = 8192  # surface points per batch in diffuse_irradiance (bounds peak memory)
 SKY_SAMPLES = 64  # occluded-sky directions for the plane's soft shadows
 KEY_SAMPLES = 32  # jittered key-light directions (area light -> soft penumbra)
 MAX_FACES = 60000  # cap for uploaded meshes
@@ -694,8 +695,12 @@ def diffuse_irradiance(N, light: Light, ground):
     dirs, domega = env_directions(16)
     dirs, domega = dirs.reshape(-1, 3), domega.ravel()
     L = sky_radiance(dirs, light, ground, lobe=False).reshape(-1, 3)
-    cos = np.clip(N @ dirs.T, 0, None) * domega  # (k, n_dirs)
-    return cos @ L
+    out = np.empty((len(N), 3))
+    # chunked: the full (k, n_dirs) cosine matrix is ~600 MB for a few toppers
+    for i in range(0, len(N), IRRADIANCE_CHUNK):
+        cos = np.clip(N[i : i + IRRADIANCE_CHUNK] @ dirs.T, 0, None) * domega  # (chunk, n_dirs)
+        out[i : i + IRRADIANCE_CHUNK] = cos @ L
+    return out
 
 
 def shade(P, N, uv, mats, materials, light: Light, lit_key, cam: Camera, ground, photo_stack, W, H):
