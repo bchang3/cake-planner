@@ -74,7 +74,9 @@ npm install && npm run dev
 - `POST /edges` – form: `image`, `mode` (`auto` \| `edges` \| `lineart`), `detail` (0–1), `smoothing`, `min_length` → RGBA outline PNG of centerlines; `X-Outline-Mode` header says which mode ran
 - `POST /trace` – form: `cake`, `mask` (PNG, same aspect as cake; alpha = outline), `method` (`transfer` \| `mixed` \| `transfer+mixed`), `patch_size`, `overlap`, `tol`, `alpha`, `depth`, `width` (toothpick px) → traced cake PNG
 
-## Credits
+## References and credits
+
+Papers, course projects and software this project builds on: [`REFERENCES.md`](REFERENCES.md).
 
 All third-party images are used only for this class project. Most are all rights reserved,
 not openly licensed, and should be replaced before this repo is published or reused.

@@ -7,7 +7,7 @@ Figures and numbers for the 3D object insertion section of the report.
    shadow ratio R/E on the cake-top plane, final composite.
 2. Ablation: flat overhead light with no shadows / our light with no shadows (c = 0) /
    full differential rendering / light from the opposite side.
-3. Gallery: the sample cakes, plain and frosted, with a set of toppers.
+3. Gallery: one row of the sample cakes, plain and smooth-frosted, with a set of toppers.
 4. Light-estimate rotation test: rotating a photo by 90 degrees should rotate the
    estimated light by 90 degrees (no ground truth needed).
 5. Differential-rendering check: pixels away from the objects and their shadows are
@@ -130,16 +130,28 @@ def ablation_figure(cake, plain, light, out):
     cv2.imwrite(str(out / "insertion_ablation.jpg"), row(crops, 330, names=names))
 
 
-def gallery_figure(frosted, out):
-    tiles = []
+GALLERY_FROSTING = ("#fff1c9", "smooth", 1)  # colour, texture, source photo
+
+
+def square(img):
+    """Centre square crop (so a row of different photos lines up)."""
+    h, w = img.shape[:2]
+    s = min(h, w)
+    return img[(h - s) // 2 : (h - s) // 2 + s, (w - s) // 2 : (w - s) // 2 + s]
+
+
+def gallery_figure(out):
+    """One row: each sample cake with the toppers, plain photo then smooth-frosted."""
+    imgs, names = [], []
+    color, texture, seed = GALLERY_FROSTING
     for name in CAKES:
         plain = cv2.imread(str(SAMPLES / f"{name}.jpg"))
+        frosted = apply_frosting(plain, color, texture, seed=seed)
         p, _ = insert_objects(plain, TOPPERS)
-        f, _ = insert_objects(frosted[name], TOPPERS, light_from=plain)
-        tiles.append(row([p, f], 420, names=[f"{name}: plain photo", f"{name}: frosted"]))
-    w = max(t.shape[1] for t in tiles)
-    tiles = [cv2.copyMakeBorder(t, 0, 6, 0, w - t.shape[1], cv2.BORDER_CONSTANT, value=(255, 255, 255)) for t in tiles]
-    cv2.imwrite(str(out / "insertion_gallery.jpg"), np.vstack(tiles))
+        f, _ = insert_objects(frosted, TOPPERS, light_from=plain)
+        imgs += [square(p), square(f)]
+        names += [f"{name}: plain", f"{name}: frosted"]
+    cv2.imwrite(str(out / "insertion_gallery.jpg"), row(imgs, 420, names=names))
 
 
 def wrap(a):
@@ -216,7 +228,7 @@ def main():
 
     light = pipeline_figure(main_cake, main_plain, out)
     ablation_figure(main_cake, main_plain, light, out)
-    gallery_figure(frosted, out)
+    gallery_figure(out)
 
     print("Light-direction cues (degrees clockwise from the top of the photo, strength):")
     for name, a1, s1, a2, s2, a in cue_table():
