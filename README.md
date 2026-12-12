@@ -77,8 +77,7 @@ npm install && npm run dev
 
 ## Credits
 
-All third-party images are used only for this class project. Most are all rights reserved,
-not openly licensed, and should be replaced before this repo is published or reused.
+All third-party images are used only for this class project. 
 
 - Sample cake photos and reference designs (`frontend/public/samples/`): [`frontend/public/samples/CREDITS.md`](frontend/public/samples/CREDITS.md).
   The app also shows each sample's owner when you hover over it.
