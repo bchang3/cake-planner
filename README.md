@@ -28,9 +28,12 @@ CS445 final project: plan cake decorations by extracting outlines from reference
 blending them onto a top-down photo of a cake.
 
 - `frontend/` – Next.js UI. Calls the backend at `NEXT_PUBLIC_SERVER_URL`.
-  - `lib/` – API client (`server.ts`), image loading, outline placement/mask rendering, trace method metadata.
-  - `hooks/` – `useOutline` (debounced edge detection), `useTraceResults` (results per method), `useLoadedImage`.
-  - `components/` – one panel per step, `Preview` + `PlacementCanvas`, and `ui/` primitives (`ImageDropzone`, `LabeledSlider`).
+  - `lib/` – API client (`server.ts`), render pipeline and its cache keys (`pipeline.ts`), outline placement/mask
+    rendering, frosting/fill/topper options, sample images (`samples.ts`).
+  - `hooks/` – `usePipeline` (runs frost → trace → fill → insert, re-running only outdated steps), `useOutline`
+    (debounced edge detection), `useLoadedImage`.
+  - `components/` – one panel per step, `RenderBar`, `Preview` + `PlacementCanvas`, and `ui/` primitives.
+  - `public/samples/` – sample cake photos, reference designs and a star mesh (credits in `CREDITS.md` there).
   - UI is MUI (theme in `lib/theme.ts`, colours in `lib/palette.ts`) with react-dropzone for uploads. Tailwind is kept for
     utilities; its colour tokens in `app/globals.css` point at MUI's CSS variables so there's one palette.
 - `backend/` – FastAPI + OpenCV + SciPy. `main.py` contains routes.
@@ -49,8 +52,15 @@ blending them onto a top-down photo of a cake.
     the photo (white patch + shading/drop-shadow light direction), and composited with differential rendering so the
     cake only gains their shadows and candle glow. `eval_insertion.py` makes the report figures in `report/figures/`.
   - `imaging.py` – shared image helpers.
+  - `cake_tops/` – real frosting photos used as texture sources (`tops.json` + `CREDITS.md`); `eval_photos/` – extra
+    photos used only by the evaluation scripts.
+- `report/figures/` – figures used in the report.
+- `REFERENCES.md` – papers, course projects, software, AI use and image credits.
 
 ## Running locally
+
+Needs Python 3.11+ and Node.js 20+. No external data downloads are needed: all images the app and the
+evaluation scripts use are in the repo.
 
 ```sh
 # backend
@@ -63,6 +73,10 @@ cd frontend
 cp .env.example .env.local   # NEXT_PUBLIC_SERVER_URL=http://127.0.0.1:8000
 npm install && npm run dev
 ```
+
+Then open http://localhost:3000. To regenerate the evaluation numbers and figures:
+`cd backend && .venv/bin/python eval_insertion.py` (about a minute) or `.venv/bin/python eval_frosting.py` (slow:
+up to an hour, mostly the fill-boundary ablation).
 
 ## API
 
